@@ -182,6 +182,14 @@ class LearnGOApp {
     this.dom.btnResign.style.display = this.mode === 'coach' ? '' : 'none';
     this.dom.btnExportSgf.style.display = this.mode === 'guided' ? 'none' : '';
     this.dom.btnDemo.style.display = this.mode === 'sandbox' ? 'none' : '';
+
+    // Keep connection lines in Guided Mode; hide spiderweb lines in Coach/Sandbox
+    const showConnections = this.mode === 'guided';
+    this.boardView.setLayers({ showConnections });
+    const infLabel = this.dom.toggleInfluence.nextElementSibling;
+    if (infLabel) {
+      infLabel.textContent = showConnections ? '势力与连接线' : '势力阴影';
+    }
   }
 
   _updateStatusBar() {

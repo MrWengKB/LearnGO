@@ -25,6 +25,7 @@ export class GoBoardView {
       showHints: true,
       showMoveNumbers: false,
       showInfluence: false,
+      showConnections: true,
       showCoords: true,
       touchConfirm: false
     };
@@ -290,8 +291,8 @@ export class GoBoardView {
       // 4. Grid lines & Star points
       this._drawGrid(ctx);
 
-      // 5. Connection lines (when influence layer is active)
-      if (this.layers.showInfluence) {
+      // 5. Connection lines (only when enabled, e.g. Guided Mode)
+      if (this.layers.showInfluence && this.layers.showConnections) {
         this._drawConnectionLines(ctx);
       }
 

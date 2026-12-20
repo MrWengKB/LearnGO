@@ -1,0 +1,303 @@
+{
+  "id": "guided-combat-9x9",
+  "title": "第 2 课：中盘战斗与吃子手筋",
+  "subtitle": "掌握打吃提子、救子补断、双打吃与门吃，在中盘交锋中不再手忙脚乱",
+  "boardSize": 9,
+  "stages": [
+    { "id": 1, "name": "打吃与提子", "desc": "一眼看穿气数，学会往边线赶杀" },
+    { "id": 2, "name": "救子与补断", "desc": "分辨何时该长气逃跑、何时该补住断点" },
+    { "id": 3, "name": "双打吃手筋", "desc": "一手同时叫吃两块棋，必得其一" },
+    { "id": 4, "name": "门吃（枷吃）", "desc": "关门打狗，不直接打吃也能把对手罩死" }
+  ],
+  "steps": [
+    {
+      "stage": 1,
+      "moveNumber": 1,
+      "player": "B",
+      "setup": {
+        "B": ["D5", "E6", "E4"],
+        "W": ["E5"]
+      },
+      "prompt": "【阶段 1：提子热身】白子 E5 已经被黑棋围住三面，只剩下最后 1 口气（F5）！点击 F5 把它干净提掉！",
+      "recommended": [
+        {
+          "coord": "F5",
+          "label": "最佳 · 提子",
+          "reason": "对方只剩 1 口气时称为“打吃”状态，堵住最后一口气就能直接提走。"
+        }
+      ],
+      "commonMistakes": []
+    },
+    {
+      "stage": 1,
+      "moveNumber": 2,
+      "player": "B",
+      "mode": "compare3",
+      "setup": {
+        "B": ["C3", "D2", "D1"],
+        "W": ["C2"]
+      },
+      "prompt": "【阶段 1：打吃方向】白子 C2 现在有 2 口气（B2 和 C1）。记住口诀“往边线赶”！请对比 A、B、C 三个落点：",
+      "recommended": [
+        {
+          "coord": "B2",
+          "choiceLetter": "A",
+          "label": "A · 正手（往边线打吃）",
+          "reason": "从外侧 B2 打吃，把白棋逼向一路边线（死亡线），白棋逃不出去！",
+          "variation": [
+            { "coord": "B2", "player": "B", "note": "黑棋从外侧打吃，封住出路" },
+            { "coord": "C1", "player": "W", "note": "白棋被迫往一路线逃跑" },
+            { "coord": "B1", "player": "B", "note": "黑棋一路收口，两颗白子全部被提！" }
+          ]
+        }
+      ],
+      "commonMistakes": [
+        {
+          "coord": "C1",
+          "choiceLetter": "B",
+          "quality": "vulgar",
+          "label": "B · 俗手（从边线往外打）",
+          "reason": "从一路往宽阔的中央打吃，等于把对手往安全地带赶！",
+          "variationSummary": "看！白棋顺势长在 B2 后立刻变成 3 口气，轻松逃出生天。",
+          "variation": [
+            { "coord": "C1", "player": "B", "note": "黑棋打吃方向反了" },
+            { "coord": "B2", "player": "W", "note": "白棋轻松逃往外侧，气数大增！" },
+            { "coord": "B3", "player": "B", "note": "黑棋再想追已经来不及" },
+            { "coord": "A2", "player": "W", "note": "白棋彻底活出，黑棋白忙一场。" }
+          ]
+        },
+        {
+          "coord": "F6",
+          "choiceLetter": "C",
+          "quality": "mistake",
+          "label": "C · 恶手（脱先不管）",
+          "reason": "放着唾手可得的吃子机会不走，白棋立刻在 B2 逃出并反攻黑棋。",
+          "variationSummary": "看！白棋逃出 B2 后反过来威胁黑棋左下角。",
+          "variation": [
+            { "coord": "F6", "player": "B", "note": "黑棋脱先" },
+            { "coord": "B2", "player": "W", "note": "白棋长出，气数充足！" }
+          ]
+        }
+      ],
+      "aiReply": {
+        "coord": "C1",
+        "player": "W",
+        "reason": "白棋不甘心被吃，在一路 C1 挣扎长气，但仍然只剩最后 1 口气！"
+      }
+    },
+    {
+      "stage": 1,
+      "moveNumber": 3,
+      "player": "B",
+      "prompt": "【阶段 1：一路收口】白棋两颗子（C2、C1）被逼在一路线，只剩 B1 一口气。点击 B1 一网打尽！",
+      "recommended": [
+        {
+          "coord": "B1",
+          "label": "最佳 · 提吃两子",
+          "reason": "漂亮！这就是“边线吃子”的威力：一路线没有退路，越逃死得越多。"
+        }
+      ],
+      "commonMistakes": []
+    },
+    {
+      "stage": 2,
+      "moveNumber": 4,
+      "player": "B",
+      "setup": {
+        "B": ["E5", "E4"],
+        "W": ["D5", "D4", "F5", "F4", "E3"]
+      },
+      "prompt": "【阶段 2：紧急救子】黑棋中央两颗子（E5、E4）被白棋围成只剩 1 口气（E6）！立刻点击 E6 长气逃出！",
+      "recommended": [
+        {
+          "coord": "E6",
+          "label": "最佳 · 长气逃生",
+          "reason": "及时长出一手后，黑棋瞬间从 1 口气变成 3 口气，化险为夷！"
+        }
+      ],
+      "commonMistakes": [
+        {
+          "coord": "C7",
+          "quality": "mistake",
+          "reason": "自己两颗子正被叫吃，如果脱先，白棋立刻在 E6 全部提走！",
+          "variationSummary": "看！脱先不救，白棋一步 E6 直接吃掉两颗黑子。",
+          "variation": [
+            { "coord": "C7", "player": "B", "note": "黑棋脱先" },
+            { "coord": "E6", "player": "W", "note": "白棋果断提走两颗黑子！" }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": 2,
+      "moveNumber": 5,
+      "player": "B",
+      "mode": "compare3",
+      "weakPoints": ["E5"],
+      "setup": {
+        "B": ["D5", "E6", "F5"],
+        "W": ["D6", "F6", "E4"]
+      },
+      "prompt": "【阶段 2：虎口补断】黑棋 D5、E6、F5 呈倒三角排列，但中间红色虚线处（E5）有个致命断点！选出最稳健的一手：",
+      "recommended": [
+        {
+          "coord": "E5",
+          "choiceLetter": "A",
+          "label": "A · 正手（稳健补断）",
+          "reason": "E5 一子把三颗黑棋彻底连成铁板一块，白棋再也找不到分断的缝隙！",
+          "variation": [
+            { "coord": "E5", "player": "B", "note": "黑棋稳稳粘住断点" },
+            { "coord": "D4", "player": "W", "note": "白棋只能在外面补强，奈何不了黑棋。" }
+          ]
+        }
+      ],
+      "commonMistakes": [
+        {
+          "coord": "C5",
+          "choiceLetter": "B",
+          "quality": "vulgar",
+          "label": "B · 俗手（只顾一边）",
+          "reason": "只顾着保护左边 D5，却放任白棋冲进 E5，把黑棋一劈两半！",
+          "variationSummary": "看！白棋冲进 E5 后同时叫吃 E6，黑棋瞬间四分五裂。",
+          "variation": [
+            { "coord": "C5", "player": "B", "note": "黑棋没有补中腹断点" },
+            { "coord": "E5", "player": "W", "note": "白棋果断楔入切断，同时叫吃 E6！" },
+            { "coord": "E7", "player": "B", "note": "黑棋被迫救 E6" },
+            { "coord": "F4", "player": "W", "note": "白棋顺势吃住右边，黑棋大亏！" }
+          ]
+        },
+        {
+          "coord": "B2",
+          "choiceLetter": "C",
+          "quality": "mistake",
+          "label": "C · 恶手（完全脱先）",
+          "reason": "中盘战斗中“断点”是最急的地方，脱先会立刻崩盘。",
+          "variationSummary": "看！白棋冲进 E5 直接切断黑棋全部联络。",
+          "variation": [
+            { "coord": "B2", "player": "B", "note": "黑棋脱先" },
+            { "coord": "E5", "player": "W", "note": "白棋一刀切断，黑棋三子各自孤立！" }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": 3,
+      "moveNumber": 6,
+      "player": "B",
+      "mode": "compare3",
+      "setup": {
+        "B": ["C5", "D4", "E3"],
+        "W": ["D5", "E4"]
+      },
+      "prompt": "【阶段 3：双打吃手筋】仔细看白棋 D5 和 E4：两颗白子各自都只剩 2 口气，而且共享同一个交叉点！找出能“一石二鸟”同时叫吃两颗白子的妙手：",
+      "recommended": [
+        {
+          "coord": "E5",
+          "choiceLetter": "A",
+          "label": "A · 正手（双打吃！）",
+          "reason": "绝妙的“双打吃”！E5 同时让 D5 和 E4 都只剩 1 口气，白棋顾此失彼，必死其一！",
+          "variation": [
+            { "coord": "E5", "player": "B", "note": "黑棋双打吃，同时威胁两颗白子！" },
+            { "coord": "D6", "player": "W", "note": "白棋只能勉强救起 D5" },
+            { "coord": "F4", "player": "B", "note": "黑棋顺手提吃另一颗白子 E4！" }
+          ]
+        }
+      ],
+      "commonMistakes": [
+        {
+          "coord": "D6",
+          "choiceLetter": "B",
+          "quality": "vulgar",
+          "label": "B · 俗手（单打吃）",
+          "reason": "从 D6 打吃只威胁了一颗白子，白棋一粘在 E5，两颗白子瞬间连成一体逃脱！",
+          "variationSummary": "看！黑棋只打吃一边，白棋粘在 E5 反而把两子连活了。",
+          "variation": [
+            { "coord": "D6", "player": "B", "note": "黑棋单方面打吃" },
+            { "coord": "E5", "player": "W", "note": "白棋立刻在 E5 连回，两颗白子全部安全！" }
+          ]
+        },
+        {
+          "coord": "F4",
+          "choiceLetter": "C",
+          "quality": "mistake",
+          "label": "C · 恶手（放走要点）",
+          "reason": "同样漏掉了关键的 E5，被白棋自己粘上就前功尽弃。",
+          "variationSummary": "看！白棋抢先粘在 E5，黑棋一颗子也吃不到。",
+          "variation": [
+            { "coord": "F4", "player": "B", "note": "黑棋打吃另一边" },
+            { "coord": "E5", "player": "W", "note": "白棋粘回 E5，完美连结！" }
+          ]
+        }
+      ],
+      "aiReply": {
+        "coord": "D6",
+        "player": "W",
+        "reason": "白棋无奈之下只能先救 D5，另一颗白子 E4 已经无力回天。"
+      }
+    },
+    {
+      "stage": 3,
+      "moveNumber": 7,
+      "player": "B",
+      "prompt": "【阶段 3：收获战果】白棋救了 D5，现在点击 F4 提走被孤立的白子 E4！",
+      "recommended": [
+        {
+          "coord": "F4",
+          "label": "最佳 · 提吃 E4",
+          "reason": "完美！双打吃是中盘最常用的得子手筋，实战中要多留意对手的“虎口交叉点”。"
+        }
+      ],
+      "commonMistakes": []
+    },
+    {
+      "stage": 4,
+      "moveNumber": 8,
+      "player": "B",
+      "mode": "compare3",
+      "setup": {
+        "B": ["D5", "E4", "D6", "F4", "E7", "G5"],
+        "W": ["E5"]
+      },
+      "prompt": "【阶段 4：门吃（枷吃）手筋】白子 E5 还有 E6 和 F5 两口气，但外围都是黑棋的援军！不直接贴着打吃，而是像“关门”一样斜罩住它——选出最优雅的门吃点：",
+      "recommended": [
+        {
+          "coord": "F6",
+          "choiceLetter": "A",
+          "label": "A · 正手（门吃罩死！）",
+          "reason": "F6 像一把大锁关上大门！白棋无论往 E6 逃还是往 F5 逃，都会自投罗网只剩 1 口气！",
+          "variation": [
+            { "coord": "F6", "player": "B", "note": "黑棋隔一步优雅门吃！" },
+            { "coord": "E6", "player": "W", "note": "白棋试图向上逃，却只剩 F5 一口气" },
+            { "coord": "F5", "player": "B", "note": "黑棋顺手提走两颗白子！" }
+          ]
+        }
+      ],
+      "commonMistakes": [
+        {
+          "coord": "G6",
+          "choiceLetter": "B",
+          "quality": "vulgar",
+          "label": "B · 俗手（罩得太松）",
+          "reason": "G6 离得太远，门没关严，白棋从 F6 钻出来就跑掉了！",
+          "variationSummary": "看！白棋直接冲出 F6，门吃失败。",
+          "variation": [
+            { "coord": "G6", "player": "B", "note": "黑棋罩得太松" },
+            { "coord": "F6", "player": "W", "note": "白棋从缝隙钻出！" }
+          ]
+        },
+        {
+          "coord": "B2",
+          "choiceLetter": "C",
+          "quality": "mistake",
+          "label": "C · 恶手（脱先）",
+          "reason": "放跑了中腹要子，外围黑棋反而变得薄弱。",
+          "variationSummary": "看！白棋直接冲出 F5 或 E6 逃出生天。",
+          "variation": [
+            { "coord": "B2", "player": "B", "note": "黑棋脱先" },
+            { "coord": "F5", "player": "W", "note": "白棋长出逃生！" }
+          ]
+        }
+      ]
+    }
+  ]
+}

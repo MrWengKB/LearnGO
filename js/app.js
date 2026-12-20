@@ -10,6 +10,12 @@ import { HeuristicEngine } from './engine.js';
 import { GuidedCoach } from './coach.js';
 import { parseSGF, exportSGF, BUILTIN_SGFS } from './sgf.js';
 
+const GUIDED_COURSES = [
+  { id: 'opening', short: '第 1 课 · 布局', title: '第 1 课：占角、定式与拆边' },
+  { id: 'combat', short: '第 2 课 · 战斗', title: '第 2 课：中盘战斗与吃子手筋', fixedSize: 9 },
+  { id: 'life_endgame', short: '第 3 课 · 死活官子', title: '第 3 课：做活破眼与官子收尾', fixedSize: 9 }
+];
+
 class SoundFX {
   constructor() {
     this.enabled = true;
@@ -56,6 +62,7 @@ class SoundFX {
 class LearnGOApp {
   constructor() {
     this.mode = 'guided'; // 'guided' | 'coach' | 'sandbox'
+    this.courseId = 'opening'; // 'opening' | 'combat' | 'life_endgame'
     this.boardSize = 9;
     this.game = new GoGame(9);
     this.engine = new HeuristicEngine();
@@ -223,6 +230,9 @@ class LearnGOApp {
   async switchBoardSize(size) {
     if (size === this.boardSize && this.mode !== 'sandbox') return;
     this.boardSize = size;
+    if (this.mode === 'guided' && size !== 9 && this.courseId !== 'opening') {
+      this.courseId = 'opening';
+    }
     this._updateTopBarActive();
 
     if (this.mode === 'guided') {
@@ -254,21 +264,43 @@ class LearnGOApp {
      MODE 1: 分阶段闯关引导 (Guided Mode)
      ========================================================================= */
 
-  async _loadLessonData(size) {
-    if (this.lessonCache[size]) return this.lessonCache[size];
-    const resp = await fetch(`data/lessons_${size}x${size}.json`);
-    if (!resp.ok) throw new Error(`无法加载 ${size}×${size} 课程数据`);
+  async _loadLessonData(courseId, size) {
+    const key = courseId === 'opening' ? `opening_${size}` : courseId;
+    if (this.lessonCache[key]) return this.lessonCache[key];
+
+    let url = `data/lessons_${size}x${size}.json`;
+    if (courseId === 'combat') url = 'data/lessons_combat_9x9.json';
+    else if (courseId === 'life_endgame') url = 'data/lessons_life_endgame_9x9.json';
+
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(`无法加载课程数据（${key}）`);
     const data = await resp.json();
-    this.lessonCache[size] = data;
+    this.lessonCache[key] = data;
     return data;
+  }
+
+  async switchCourse(courseId) {
+    this.courseId = courseId;
+    const courseMeta = GUIDED_COURSES.find(c => c.id === courseId);
+    if (courseMeta && courseMeta.fixedSize) {
+      this.boardSize = courseMeta.fixedSize;
+      this._updateTopBarActive();
+    }
+    await this.startGuidedMode(0);
   }
 
   async startGuidedMode(startStage = 0) {
     try {
-      const lesson = await this._loadLessonData(this.boardSize);
+      const courseMeta = GUIDED_COURSES.find(c => c.id === this.courseId);
+      if (courseMeta && courseMeta.fixedSize && this.boardSize !== courseMeta.fixedSize) {
+        this.boardSize = courseMeta.fixedSize;
+        this._updateTopBarActive();
+      }
+      const lesson = await this._loadLessonData(this.courseId, this.boardSize);
       this.dom.toggleHints.checked = true;
-      this.boardView.setLayers({ showHints: true, showInfluence: startStage >= 2 });
-      this.dom.toggleInfluence.checked = startStage >= 2;
+      const enableInf = this.courseId === 'opening' && startStage >= 2;
+      this.boardView.setLayers({ showHints: true, showInfluence: enableInf });
+      this.dom.toggleInfluence.checked = enableInf;
       this.guidedCoach.loadLesson(lesson, startStage);
       this.boardView.resize();
       this._updateStatusBar();
@@ -288,6 +320,10 @@ class LearnGOApp {
     const currentStageId = completed ? 4 : (step ? step.stage : 1);
     const currentStageObj = lesson.stages.find(s => s.id === currentStageId) || lesson.stages[0];
 
+    const courseTabsHtml = GUIDED_COURSES.map(c =>
+      `<button class="course-pill ${c.id === this.courseId ? 'active' : ''}" data-course-id="${c.id}" title="${c.title}">${c.short}</button>`
+    ).join('');
+
     const stageTabsHtml = lesson.stages.map((st, idx) => {
       const cls = st.id === currentStageId ? 'active' : (st.id < currentStageId ? 'done' : '');
       return `<button class="stage-pill ${cls}" data-jump-stage="${idx}" title="${st.desc}">
@@ -297,6 +333,7 @@ class LearnGOApp {
     }).join('');
 
     let html = `
+      <div class="course-switcher" aria-label="课程切换">${courseTabsHtml}</div>
       <div class="panel-header-card">
         <div class="stage-meta">
           <span class="badge-stage">阶段 ${currentStageId}/4：${currentStageObj.name}</span>
@@ -307,17 +344,26 @@ class LearnGOApp {
     `;
 
     if (completed) {
+      const curCourseIdx = GUIDED_COURSES.findIndex(c => c.id === this.courseId);
+      const nextCourse = curCourseIdx >= 0 && curCourseIdx < GUIDED_COURSES.length - 1
+        ? GUIDED_COURSES[curCourseIdx + 1]
+        : null;
+
       html += `
         <div class="coach-card success-card">
           <div class="coach-avatar">🎓</div>
           <div class="coach-text">
-            <h4>恭喜通关 ${lesson.boardSize}×${lesson.boardSize} 四阶段引导！</h4>
-            <p>你已经亲手走完了从“占角守角 → 定式对比 → 拆边连片 → 中盘过渡”的完整流程。现在盘面格局清晰，继续在「教练陪练」中把这盘棋下完吧！</p>
+            <h4>恭喜通关「${lesson.title}」！</h4>
+            <p>${nextCourse
+              ? `你已经扎实掌握了本课的核心思路！推荐继续挑战下一课「${nextCourse.title}」，或者直接进入「教练陪练」实战检验。`
+              : '太棒了！你已经全部学完布局、中盘战斗手筋与做活破眼收官三门课程，现在可以在「教练陪练」中自由对弈啦！'
+            }</p>
           </div>
         </div>
         <div class="inline-actions">
-          <button class="btn-primary full-width" id="btn-continue-sparring">进入「教练陪练」继续本局 →</button>
-          <button class="btn-secondary full-width" id="btn-restart-lesson">重新练习本课程</button>
+          ${nextCourse ? `<button class="btn-primary full-width" id="btn-next-course">进入${nextCourse.short} →</button>` : ''}
+          <button class="${nextCourse ? 'btn-secondary' : 'btn-primary'} full-width" id="btn-continue-sparring">${this.courseId === 'opening' ? '进入「教练陪练」继续本局' : '进入「教练陪练」自由实战'}</button>
+          <button class="btn-ghost full-width" id="btn-restart-lesson">重新练习本课程</button>
         </div>
       `;
     } else if (step) {
@@ -401,6 +447,10 @@ class LearnGOApp {
     this.dom.panelContainer.innerHTML = html;
 
     // Bind dynamic buttons inside panel
+    this.dom.panelContainer.querySelectorAll('[data-course-id]').forEach(btn => {
+      btn.addEventListener('click', () => this.switchCourse(btn.dataset.courseId));
+    });
+
     this.dom.panelContainer.querySelectorAll('[data-jump-stage]').forEach(btn => {
       btn.addEventListener('click', () => {
         const stIdx = parseInt(btn.dataset.jumpStage, 10);
@@ -430,9 +480,22 @@ class LearnGOApp {
       });
     }
 
+    const btnNextCourse = document.getElementById('btn-next-course');
+    if (btnNextCourse) {
+      btnNextCourse.addEventListener('click', () => {
+        const idx = GUIDED_COURSES.findIndex(c => c.id === this.courseId);
+        if (idx >= 0 && idx + 1 < GUIDED_COURSES.length) {
+          this.switchCourse(GUIDED_COURSES[idx + 1].id);
+        }
+      });
+    }
+
     const btnContinue = document.getElementById('btn-continue-sparring');
     if (btnContinue) {
-      btnContinue.addEventListener('click', () => this.switchMode('coach', true));
+      btnContinue.addEventListener('click', () => {
+        // Preserve board only for continuous opening course; fresh board for tactical courses
+        this.switchMode('coach', this.courseId === 'opening');
+      });
     }
 
     const btnRestart = document.getElementById('btn-restart-lesson');

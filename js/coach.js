@@ -28,27 +28,63 @@ export class GuidedCoach {
     this.stopDemo();
     this.lesson = lessonData;
     this.pendingFeedback = null;
-    this.game.reset(lessonData.boardSize);
     this.stepIndex = 0;
 
-    // If jumping directly to a later stage, fast-forward setup moves up to that stage
+    let targetIdx = 0;
     if (startStage > 0) {
-      const targetIdx = this.lesson.steps.findIndex(s => s.stage === startStage + 1);
-      if (targetIdx > 0) {
-        for (let i = 0; i < targetIdx; i++) {
-          const st = this.lesson.steps[i];
-          const bestCoord = st.recommended[0].coord;
-          this.game.playCoord(bestCoord, parseColor(st.player));
-          if (st.aiReply) {
-            this.game.playCoord(st.aiReply.coord, parseColor(st.aiReply.player || 'W'));
-          }
+      const found = this.lesson.steps.findIndex(s => s.stage === startStage + 1);
+      if (found >= 0) targetIdx = found;
+    }
+
+    this._syncBoardToStep(targetIdx);
+    this._applyCurrentStepVisuals();
+    this._emit();
+  }
+
+  /**
+   * Reconstruct the exact board state for `targetIdx`, respecting any per-step `setup`.
+   */
+  _syncBoardToStep(targetIdx) {
+    this.stepIndex = targetIdx;
+    const steps = this.lesson.steps;
+    if (targetIdx >= steps.length) {
+      // Completed state: replay from last setup (or start) through all steps
+      let startIdx = 0;
+      for (let i = steps.length - 1; i >= 0; i--) {
+        if (steps[i].setup) { startIdx = i; break; }
+      }
+      this.game.reset(this.lesson.boardSize);
+      for (let i = startIdx; i < steps.length; i++) {
+        const st = steps[i];
+        if (st.setup) this.game.loadPosition(st.setup, parseColor(st.player));
+        this.game.playCoord(st.recommended[0].coord, parseColor(st.player));
+        if (st.aiReply) {
+          this.game.playCoord(st.aiReply.coord, parseColor(st.aiReply.player || 'W'));
         }
-        this.stepIndex = targetIdx;
+      }
+      return;
+    }
+
+    // Find the nearest step <= targetIdx that defines a fresh `setup`
+    let startIdx = 0;
+    for (let i = targetIdx; i >= 0; i--) {
+      if (steps[i].setup) { startIdx = i; break; }
+    }
+
+    this.game.reset(this.lesson.boardSize);
+    for (let i = startIdx; i < targetIdx; i++) {
+      const st = steps[i];
+      if (st.setup) this.game.loadPosition(st.setup, parseColor(st.player));
+      this.game.playCoord(st.recommended[0].coord, parseColor(st.player));
+      if (st.aiReply) {
+        this.game.playCoord(st.aiReply.coord, parseColor(st.aiReply.player || 'W'));
       }
     }
 
-    this._applyCurrentStepVisuals();
-    this._emit();
+    const cur = steps[targetIdx];
+    if (cur.setup) {
+      this.game.loadPosition(cur.setup, parseColor(cur.player));
+    }
   }
 
   getCurrentStep() {
@@ -147,20 +183,58 @@ export class GuidedCoach {
           this.game.playCoord(step.aiReply.coord, replyColor);
           this.onPlaySound('stone');
           this.stepIndex++;
-          this.pendingFeedback = {
-            type: 'ai-reply',
-            title: `教练白棋应于 ${step.aiReply.coord}`,
-            body: step.aiReply.reason,
-            prevPraise: `${coord}：${recMatch.reason}`
-          };
-          this._applyCurrentStepVisuals();
-          this._emit();
+          const nextStep = this.getCurrentStep();
+          if (nextStep && nextStep.setup) {
+            // Brief pause so learner sees the move/capture before loading next puzzle
+            this.boardView.render();
+            this.pendingFeedback = {
+              type: 'ai-reply',
+              title: `教练白棋应于 ${step.aiReply.coord}`,
+              body: step.aiReply.reason,
+              prevPraise: `${coord}：${recMatch.reason}`
+            };
+            this._emit();
+            this.isAnimatingDemo = true;
+            this.demoTimer = setTimeout(() => {
+              this.isAnimatingDemo = false;
+              this.game.loadPosition(nextStep.setup, parseColor(nextStep.player));
+              this._applyCurrentStepVisuals();
+              this._emit();
+            }, 950);
+          } else {
+            this.pendingFeedback = {
+              type: 'ai-reply',
+              title: `教练白棋应于 ${step.aiReply.coord}`,
+              body: step.aiReply.reason,
+              prevPraise: `${coord}：${recMatch.reason}`
+            };
+            this._applyCurrentStepVisuals();
+            this._emit();
+          }
         }, 480);
       } else {
-        this.stepIndex++;
-        this.pendingFeedback = praise;
-        this._applyCurrentStepVisuals();
-        this._emit();
+        const nextIdx = this.stepIndex + 1;
+        const nextStep = this.lesson.steps[nextIdx];
+        if (nextStep && nextStep.setup) {
+          // Pause briefly so learner enjoys seeing the capture/tactical result before switching to next puzzle!
+          this.boardView.setOverlays({ recommendations: [], demoMoves: [], weakPoints: [] });
+          this.boardView.render();
+          this.pendingFeedback = praise;
+          this._emit();
+          this.isAnimatingDemo = true;
+          this.demoTimer = setTimeout(() => {
+            this.isAnimatingDemo = false;
+            this.stepIndex = nextIdx;
+            this.game.loadPosition(nextStep.setup, parseColor(nextStep.player));
+            this._applyCurrentStepVisuals();
+            this._emit();
+          }, 1100);
+        } else {
+          this.stepIndex = nextIdx;
+          this.pendingFeedback = praise;
+          this._applyCurrentStepVisuals();
+          this._emit();
+        }
       }
       return;
     }
@@ -254,15 +328,7 @@ export class GuidedCoach {
     this.stopDemo();
     this.pendingFeedback = null;
     if (this.stepIndex <= 0) return;
-    const prevStep = this.lesson.steps[this.stepIndex - 1];
-    // Undo AI reply if it had one, plus user move
-    if (prevStep.aiReply && this.game.moves.length > 0) {
-      this.game.undo();
-    }
-    if (this.game.moves.length > 0) {
-      this.game.undo();
-    }
-    this.stepIndex--;
+    this._syncBoardToStep(this.stepIndex - 1);
     this._applyCurrentStepVisuals();
     this._emit();
   }

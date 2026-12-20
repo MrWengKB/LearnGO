@@ -307,6 +307,28 @@ export class GoGame {
   }
 
   /**
+   * Load a pre-set board position (used by tactical & life-and-death lessons).
+   * @param {{ B?: string[], W?: string[] }} setup
+   * @param {number} turnColor
+   */
+  loadPosition(setup, turnColor = BLACK) {
+    this.reset(this.size);
+    if (setup && Array.isArray(setup.B)) {
+      for (const coord of setup.B) {
+        const pt = coordToXY(coord, this.size);
+        if (pt && !pt.pass) this.board[this.idx(pt.x, pt.y)] = BLACK;
+      }
+    }
+    if (setup && Array.isArray(setup.W)) {
+      for (const coord of setup.W) {
+        const pt = coordToXY(coord, this.size);
+        if (pt && !pt.pass) this.board[this.idx(pt.x, pt.y)] = WHITE;
+      }
+    }
+    this.turn = turnColor;
+  }
+
+  /**
    * Undo the last move (replays cleanly to preserve moveNumberGrid).
    */
   undo() {

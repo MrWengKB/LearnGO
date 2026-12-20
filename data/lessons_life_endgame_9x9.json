@@ -1,0 +1,297 @@
+{
+  "id": "guided-life-endgame-9x9",
+  "title": "第 3 课：做活破眼与官子收尾",
+  "subtitle": "学会做两只真眼活棋、点杀对手眼位，以及收官与终局判断",
+  "boardSize": 9,
+  "stages": [
+    { "id": 1, "name": "直三做活", "desc": "理解为什么“两只真眼”永远死不了" },
+    { "id": 2, "name": "角部弯三做活", "desc": "找到弯三眼位的唯一做活要点" },
+    { "id": 3, "name": "破眼杀棋", "desc": "敌之要点即我之要点，点杀对手眼位" },
+    { "id": 4, "name": "官子与终局", "desc": "抢占边路先手官子，避免自填己空" }
+  ],
+  "steps": [
+    {
+      "stage": 1,
+      "moveNumber": 1,
+      "player": "B",
+      "mode": "compare3",
+      "setup": {
+        "B": ["A8", "B8", "C8", "D8", "D9"],
+        "W": ["A7", "B7", "C7", "D7", "E7", "E8", "E9"]
+      },
+      "prompt": "【阶段 1：直三做活】左上角黑棋被白棋团团围住，内部只剩 A9、B9、C9 三个排成一线的空点（直三）。记住：只要做出“两只真眼”，白棋永远提不掉我们！找出做活要点：",
+      "recommended": [
+        {
+          "coord": "B9",
+          "choiceLetter": "A",
+          "label": "A · 正手（点中腹成两眼！）",
+          "reason": "太棒了！B9 把三个空点一分为二，左右形成 A9 和 C9 两只独立的真眼——白棋无论下哪只眼都是禁着点，黑棋永久活棋！",
+          "variation": [
+            { "coord": "B9", "player": "B", "note": "黑棋下在正中，瞬间形成 A9、C9 两只真眼，绝对活棋！" }
+          ]
+        }
+      ],
+      "commonMistakes": [
+        {
+          "coord": "A9",
+          "choiceLetter": "B",
+          "quality": "vulgar",
+          "label": "B · 俗手（缩在边上）",
+          "reason": "黑棋下在 A9 只剩下 B9、C9 连在一起，白棋马上点进 B9，黑棋就只剩 1 只眼——全军覆没！",
+          "variationSummary": "看！白棋点中 B9 后黑棋无法做出两只眼，整块黑棋死亡。",
+          "variation": [
+            { "coord": "A9", "player": "B", "note": "黑棋下偏了" },
+            { "coord": "B9", "player": "W", "note": "白棋点杀要点，黑棋只剩一口气！" },
+            { "coord": "C9", "player": "B", "note": "即使提掉白子，也只剩一只眼" }
+          ]
+        },
+        {
+          "coord": "G3",
+          "choiceLetter": "C",
+          "quality": "mistake",
+          "label": "C · 恶手（脱先不管）",
+          "reason": "死活关头脱先，白棋立刻点进 B9 破眼，整块黑棋直接阵亡！",
+          "variationSummary": "看！白棋抢先点进 B9，黑棋再也做不出两只眼。",
+          "variation": [
+            { "coord": "G3", "player": "B", "note": "黑棋脱先" },
+            { "coord": "B9", "player": "W", "note": "白棋点杀直三中点，黑棋净死！" }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": 2,
+      "moveNumber": 2,
+      "player": "B",
+      "mode": "compare3",
+      "setup": {
+        "B": ["C9", "C8", "B8", "B7", "A7"],
+        "W": ["D9", "D8", "D7", "C7", "B6", "A6"]
+      },
+      "prompt": "【阶段 2：弯三做活】这次黑棋角部内部是拐弯的三个空点：A9、B9、A8（称为“弯三”）。哪一点是把弯三一分为二的做活要点？",
+      "recommended": [
+        {
+          "coord": "A9",
+          "choiceLetter": "A",
+          "label": "A · 正手（占角尖成两眼！）",
+          "reason": "漂亮！A9 恰好夹在 B9 和 A8 中间，一子落定立刻隔出 B9 与 A8 两只独立真眼，稳稳做活！",
+          "variation": [
+            { "coord": "A9", "player": "B", "note": "黑棋占角尖，隔出 B9 和 A8 两只真眼！" }
+          ]
+        }
+      ],
+      "commonMistakes": [
+        {
+          "coord": "B9",
+          "choiceLetter": "B",
+          "quality": "vulgar",
+          "label": "B · 俗手（下在边口）",
+          "reason": "下在 B9 后，白棋点进角尖 A9，黑棋只剩 1 只眼，整块死棋！",
+          "variationSummary": "看！白棋点入 A9 后，黑棋彻底失去做两眼的机会。",
+          "variation": [
+            { "coord": "B9", "player": "B", "note": "黑棋选错位置" },
+            { "coord": "A9", "player": "W", "note": "白棋点角尖破眼，黑棋死亡！" }
+          ]
+        },
+        {
+          "coord": "F3",
+          "choiceLetter": "C",
+          "quality": "mistake",
+          "label": "C · 恶手（脱先）",
+          "reason": "角部死活事关十几目地盘，脱先被白棋一点即死。",
+          "variationSummary": "看！白棋直接点进 A9，黑棋整角阵亡。",
+          "variation": [
+            { "coord": "F3", "player": "B", "note": "黑棋脱先" },
+            { "coord": "A9", "player": "W", "note": "白棋点杀弯三要点！" }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": 3,
+      "moveNumber": 3,
+      "player": "B",
+      "mode": "compare3",
+      "setup": {
+        "W": ["H8", "J8", "H7", "H6", "H5", "H4", "J4"],
+        "B": ["G8", "G7", "G6", "G5", "G4", "H3", "J3", "H9", "J9"]
+      },
+      "prompt": "【阶段 3：点杀直三】攻守互换！右边白棋被我们团团包围，内部是 J7、J6、J5 的“直三”。牢记围棋名言“敌之要点即我之要点”，一招点死白棋！",
+      "recommended": [
+        {
+          "coord": "J6",
+          "choiceLetter": "A",
+          "label": "A · 正手（点杀中腹！）",
+          "reason": "一击致命！抢占白棋的做活要点 J6 后，白棋永远只能做出 1 只眼，整块白棋净死！",
+          "variation": [
+            { "coord": "J6", "player": "B", "note": "黑棋精准点眼！" },
+            { "coord": "J7", "player": "W", "note": "白棋即使反击" },
+            { "coord": "J5", "player": "B", "note": "黑棋再紧气，白棋无眼可做！" }
+          ]
+        }
+      ],
+      "commonMistakes": [
+        {
+          "coord": "J7",
+          "choiceLetter": "B",
+          "quality": "vulgar",
+          "label": "B · 俗手（从边上缩小）",
+          "reason": "从 J7 缩小反而帮白棋看清了 J6 要点，白棋下在 J6 瞬间活棋！",
+          "variationSummary": "看！白棋顺手下在 J6，提掉黑子或隔出两眼，起死回生！",
+          "variation": [
+            { "coord": "J7", "player": "B", "note": "黑棋下在边缘" },
+            { "coord": "J6", "player": "W", "note": "白棋抢占要点，做活成功！" }
+          ]
+        },
+        {
+          "coord": "C3",
+          "choiceLetter": "C",
+          "quality": "mistake",
+          "label": "C · 恶手（脱先）",
+          "reason": "放任白棋在 J6 做活，黑棋煮熟的鸭子飞了。",
+          "variationSummary": "看！白棋自己补在 J6，立刻形成两只真眼。",
+          "variation": [
+            { "coord": "C3", "player": "B", "note": "黑棋脱先" },
+            { "coord": "J6", "player": "W", "note": "白棋轻松做活！" }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": 3,
+      "moveNumber": 4,
+      "player": "B",
+      "mode": "compare3",
+      "setup": {
+        "W": ["A3", "B3", "B2", "C2", "C1"],
+        "B": ["A4", "B4", "C4", "C3", "D3", "D2", "D1"]
+      },
+      "prompt": "【阶段 3：点杀角部弯三】再巩固一次！左下角白棋内部是 A1、B1、A2 的弯三，请找出点杀白棋的唯一急所：",
+      "recommended": [
+        {
+          "coord": "A1",
+          "choiceLetter": "A",
+          "label": "A · 正手（点杀角尖！）",
+          "reason": "完全掌握了！白棋想在 A1 做活，我们就抢先点在 A1——敌之要点即我之要点！",
+          "variation": [
+            { "coord": "A1", "player": "B", "note": "黑棋点中角尖要点，白棋彻底无法做两眼！" }
+          ]
+        }
+      ],
+      "commonMistakes": [
+        {
+          "coord": "B1",
+          "choiceLetter": "B",
+          "quality": "vulgar",
+          "label": "B · 俗手（漏掉角尖）",
+          "reason": "下在 B1 会被白棋反手抢占 A1，白棋起死回生！",
+          "variationSummary": "看！白棋占领 A1 提掉 B1 或形成两眼，白棋做活了。",
+          "variation": [
+            { "coord": "B1", "player": "B", "note": "黑棋漏掉 A1" },
+            { "coord": "A1", "player": "W", "note": "白棋占领要点成功做活！" }
+          ]
+        },
+        {
+          "coord": "G7",
+          "choiceLetter": "C",
+          "quality": "mistake",
+          "label": "C · 恶手（脱先）",
+          "reason": "白棋自补 A1 立刻做活。",
+          "variationSummary": "看！白棋补在 A1，活得舒舒服服。",
+          "variation": [
+            { "coord": "G7", "player": "B", "note": "黑棋脱先" },
+            { "coord": "A1", "player": "W", "note": "白棋轻松做活！" }
+          ]
+        }
+      ]
+    },
+    {
+      "stage": 4,
+      "moveNumber": 5,
+      "player": "B",
+      "mode": "compare3",
+      "setup": {
+        "B": ["B5", "C5", "D5", "E5", "F5", "G5", "H5"],
+        "W": ["B6", "C6", "D6", "E6", "F6", "G6", "H6"]
+      },
+      "prompt": "【阶段 4：先手大官子】进入收官阶段！黑白双方在中央隔河对峙，左右两条一路边线还没收口。记住官子秘诀：先走“先手扳”（既多围地又逼对方应手），千万别往自己地盘里自填！",
+      "recommended": [
+        {
+          "coord": "A6",
+          "choiceLetter": "A",
+          "label": "A · 正手（一路先手扳！）",
+          "reason": "太精明了！A6 是一路“先手扳”：白棋为了不让黑棋冲进左上角，必须在 A7 挡住，黑棋多赚 2 目还能继续保留先手！",
+          "variation": [
+            { "coord": "A6", "player": "B", "note": "黑棋一路先手扳，多抢边界！" },
+            { "coord": "A7", "player": "W", "note": "白棋被迫挡住" },
+            { "coord": "A5", "player": "B", "note": "黑棋粘回，左边边界大赚！" }
+          ]
+        }
+      ],
+      "commonMistakes": [
+        {
+          "coord": "A5",
+          "choiceLetter": "B",
+          "quality": "vulgar",
+          "label": "B · 俗手（老实直挡）",
+          "reason": "虽然守住了边界，但被白棋在 A6 挡住后少了足足 2 目官子，还是后手！",
+          "variationSummary": "看！黑棋退让在 A5，白棋顺手抢到另一边 J5 扳，黑棋里外吃亏。",
+          "variation": [
+            { "coord": "A5", "player": "B", "note": "黑棋保守退守" },
+            { "coord": "J5", "player": "W", "note": "白棋立刻在右边反扳，大赚官子！" }
+          ]
+        },
+        {
+          "coord": "E3",
+          "choiceLetter": "C",
+          "quality": "mistake",
+          "label": "C · 恶手（自填己空！）",
+          "reason": "E3 已经是黑棋稳稳围住的自家地盘，往里面落子等于白白送掉 1 目，还把官子先手拱手让人！",
+          "variationSummary": "看！黑棋在自家空里浪费一手，白棋立刻在 A5 扳下来赚走大片边界！",
+          "variation": [
+            { "coord": "E3", "player": "B", "note": "黑棋自填己空，损 1 目" },
+            { "coord": "A5", "player": "W", "note": "白棋反手一路扳，大赚官子！" }
+          ]
+        }
+      ],
+      "aiReply": {
+        "coord": "A7",
+        "player": "W",
+        "reason": "白棋被迫在 A7 挡住，防止黑棋继续往里钻。"
+      }
+    },
+    {
+      "stage": 4,
+      "moveNumber": 6,
+      "player": "B",
+      "prompt": "【阶段 4：稳健粘回】白棋挡在 A7 后叫吃我们的 A6，点击 A5 稳稳粘回，把左边的先手官子稳稳收入囊中！",
+      "recommended": [
+        {
+          "coord": "A5",
+          "label": "最佳 · 粘回定型",
+          "reason": "左边边界完美封口，白棋不仅少了一块地，还被迫应了一手！"
+        }
+      ],
+      "commonMistakes": [],
+      "aiReply": {
+        "coord": "J5",
+        "player": "W",
+        "reason": "白棋立刻转到右边一路反扳（J5），准备收右边官子。"
+      }
+    },
+    {
+      "stage": 4,
+      "moveNumber": 7,
+      "player": "B",
+      "prompt": "【阶段 4：最后收口】面对白棋 J5 的一路扳，点击 J4 稳稳挡住，防止白棋冲进我们的下边大空！",
+      "recommended": [
+        {
+          "coord": "J4",
+          "label": "最佳 · 封口收官",
+          "reason": "恭喜通关全部三课！至此双方边界全部合拢，实战中此时就可以点击「停一手」结束对局并点目结算了！"
+        }
+      ],
+      "commonMistakes": []
+    }
+  ]
+}

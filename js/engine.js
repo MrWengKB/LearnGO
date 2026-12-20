@@ -52,14 +52,17 @@ export class HeuristicEngine extends EngineAdapter {
     const scored = this._scoreAllMoves(game, color);
     if (scored.length === 0) return [];
 
-    // Prefer safe moves (avoid recommending self-atari unless no safe moves exist)
-    const safeScored = scored.filter(m => !m.flags.selfAtari);
-    const candidates = safeScored.length > 0 ? safeScored : scored;
+    // Filter out self-atari, own-territory-filling, and negative-value moves
+    const useful = scored.filter(m => !m.flags.selfAtari && !m.flags.fillsOwnTerritory && m.score >= 0);
+    if (useful.length === 0) {
+      // No useful moves remain — signal end-of-game PASS!
+      return [];
+    }
 
     // Pick diverse top moves that are genuinely close in quality to the best move
     const picked = [];
-    const best = candidates[0];
-    for (const cand of candidates) {
+    const best = useful[0];
+    for (const cand of useful) {
       if (picked.length === 0) {
         picked.push(cand);
       } else {
@@ -90,13 +93,14 @@ export class HeuristicEngine extends EngineAdapter {
 
   async pickMove(game, color = game.turn) {
     const scored = this._scoreAllMoves(game, color);
-    if (scored.length === 0 || scored[0].score < -15) {
-      return { pass: true, coord: 'PASS', reason: '盘面已无明显大场，白棋选择停一手。' };
+    const useful = scored.filter(m => !m.flags.selfAtari && !m.flags.fillsOwnTerritory && m.score >= 0);
+    if (useful.length === 0) {
+      return { pass: true, coord: 'PASS', reason: '双方边界已收完，盘面没有更有价值的落点，白棋选择停一手。' };
     }
 
     // Slight variety among very close top moves so sparring feels natural
-    const topScore = scored[0].score;
-    const pool = scored.filter(m => m.score >= topScore - 4).slice(0, 3);
+    const topScore = useful[0].score;
+    const pool = useful.filter(m => m.score >= topScore - 4).slice(0, 3);
     const chosen = pool[Math.floor(Math.random() * pool.length)];
 
     return {
@@ -116,17 +120,17 @@ export class HeuristicEngine extends EngineAdapter {
     }
 
     const allScored = this._scoreAllMoves(gameBefore, color);
-    const safeScored = allScored.filter(m => !m.flags.selfAtari);
-    const best = safeScored.length > 0 ? safeScored[0] : allScored[0];
+    const useful = allScored.filter(m => !m.flags.selfAtari && !m.flags.fillsOwnTerritory && m.score >= 0);
+    const best = useful.length > 0 ? useful[0] : allScored[0];
     const userCand = allScored.find(m => m.x === x && m.y === y);
 
     if (!best || !userCand) {
       return { legal: true, isBlunder: false };
     }
 
-    // Never contradict the top recommended move (or any move essentially tied with it)
+    // Never contradict the top recommended move
     const gap = best.score - userCand.score;
-    const isTopRec = (userCand.x === best.x && userCand.y === best.y);
+    const isTopRec = useful.length > 0 && userCand.x === best.x && userCand.y === best.y;
     if (isTopRec) {
       return {
         legal: true,
@@ -136,11 +140,12 @@ export class HeuristicEngine extends EngineAdapter {
     }
 
     const isSelfAtari = userCand.flags.selfAtari;
+    const fillsOwn = userCand.flags.fillsOwnTerritory;
     const missedUrgent = best.flags.urgentTactical && !userCand.flags.urgentTactical && gap >= 22;
     const earlyFirstLine = userCand.flags.earlyFirstLine && gap >= 18;
-    const bigDrop = gap >= 28;
+    const bigDrop = useful.length > 0 && gap >= 28;
 
-    const isBlunder = isSelfAtari || missedUrgent || earlyFirstLine || bigDrop;
+    const isBlunder = isSelfAtari || fillsOwn || missedUrgent || earlyFirstLine || bigDrop;
 
     if (!isBlunder) {
       return {
@@ -156,6 +161,8 @@ export class HeuristicEngine extends EngineAdapter {
     let diagnosis = '';
     if (isSelfAtari) {
       diagnosis = `落子在 ${xyToCoord(x, y, gameBefore.size)} 后，自己的棋只剩 1 口气（自送打吃），对方马上就能提掉！`;
+    } else if (fillsOwn) {
+      diagnosis = `${xyToCoord(x, y, gameBefore.size)} 已经完全在自己的地盘内部，下在这里等于“自填己空”还会减少自己的气！如果外面已无大场，建议点击「停一手」结束对局。`;
     } else if (missedUrgent) {
       diagnosis = `当前局面有更紧急的战斗要点（例如 ${xyToCoord(best.x, best.y, gameBefore.size)}），如果脱先不管，局部可能会吃大亏。`;
     } else if (earlyFirstLine) {
@@ -211,8 +218,9 @@ export class HeuristicEngine extends EngineAdapter {
     const isOpening = moveCount < (size === 9 ? 10 : size === 13 ? 18 : 26);
     const stars = getStarPoints(size);
 
-    // Pre-scan all groups on the board for liberties
+    // Pre-scan all groups on the board for liberties & pure enclosed territories
     const groupCache = this._scanGroups(game);
+    const ownTerritorySet = this._findPureOwnTerritory(game, color);
     const results = [];
 
     for (let y = 0; y < size; y++) {
@@ -229,6 +237,7 @@ export class HeuristicEngine extends EngineAdapter {
         let bestFeatureScore = -999;
         const flags = {
           selfAtari: false,
+          fillsOwnTerritory: false,
           urgentTactical: false,
           earlyFirstLine: false
         };
@@ -257,20 +266,27 @@ export class HeuristicEngine extends EngineAdapter {
           setReason(capBonus, '提子', `果断提吃对方 ${check.capturedIndices.length} 颗棋子，既稳固自身又收获实地！`);
         }
 
-        // 2. Saving own group in Atari (1 liberty) or extending 2-liberty group under pressure
+        // 2. Saving own group in Atari (1 liberty) or reinforcing threatened 2-liberty group
         const nbs = game.neighbors(idx);
         let savedStones = 0;
+        let reinforcedStones = 0;
         let putEnemyInAtari = 0;
         let friendlyNeighbors = 0;
         let enemyNeighbors = 0;
+        const seenFriendlyGroups = new Set();
 
         for (const nb of nbs) {
           const nbColor = game.board[nb];
           if (nbColor === color) {
             friendlyNeighbors++;
             const g = groupCache.get(nb);
-            if (g && g.liberties.size === 1 && check.libertiesAfter >= 2) {
-              savedStones += g.stones.length;
+            if (g && !seenFriendlyGroups.has(g)) {
+              seenFriendlyGroups.add(g);
+              if (g.liberties.size === 1 && check.libertiesAfter >= 2) {
+                savedStones += g.stones.length;
+              } else if (g.liberties.size === 2 && check.libertiesAfter >= 3) {
+                reinforcedStones += g.stones.length;
+              }
             }
           } else if (nbColor === opp) {
             enemyNeighbors++;
@@ -282,10 +298,15 @@ export class HeuristicEngine extends EngineAdapter {
         }
 
         if (savedStones > 0) {
-          const saveBonus = 52 + savedStones * 14;
+          const saveBonus = 54 + savedStones * 14;
           score += saveBonus;
           flags.urgentTactical = true;
           setReason(saveBonus, '救子', `及时长气救出处于打吃状态的 ${savedStones} 颗己方棋子，避免被提吃。`);
+        } else if (reinforcedStones >= 2) {
+          const reinforceBonus = 28 + Math.min(20, reinforcedStones * 4);
+          score += reinforceBonus;
+          flags.urgentTactical = true;
+          setReason(reinforceBonus, '长气护形', `己方 ${reinforcedStones} 颗棋子只剩两口气，先长气加固，防止被对手叫吃包围！`);
         }
 
         if (putEnemyInAtari > 0 && check.libertiesAfter >= 2) {
@@ -297,19 +318,23 @@ export class HeuristicEngine extends EngineAdapter {
 
         // 3. Self-atari penalty (unless capturing)
         if (check.capturedIndices.length === 0 && check.libertiesAfter === 1) {
-          score -= 48;
+          score -= 68;
           flags.selfAtari = true;
         }
 
-        // 4. Do not fill own true eye
+        // 4. Do not fill own true eye OR pure enclosed own territory!
         if (this._isOwnEye(game, x, y, color)) {
+          score -= 80;
+          flags.fillsOwnTerritory = true;
+        } else if (ownTerritorySet.has(idx) && check.capturedIndices.length === 0 && savedStones === 0) {
           score -= 65;
+          flags.fillsOwnTerritory = true;
         }
 
         // 5. Opening: Golden Corners (占角 / 守角 / 挂角)
         const isStar = stars.some(s => s.x === x && s.y === y);
         const cornerRadius = size === 9 ? 2 : 3;
-        const nearbyCounts = this._countNearbyStones(game, x, y, cornerRadius);
+        const nearbyCounts = this._countNearbyStones(game, x, y, cornerRadius, color);
 
         if (isOpening) {
           // Empty corner occupation
@@ -429,10 +454,52 @@ export class HeuristicEngine extends EngineAdapter {
     return totalDiag === 4 ? friendlyDiag >= 3 : friendlyDiag === totalDiag;
   }
 
-  _countNearbyStones(game, x, y, radius) {
+  /**
+   * Flood-fill empty regions: any small/medium empty region whose border touches
+   * ONLY `color` stones (zero opponent stones) is pure enclosed territory —
+   * filling inside it reduces our own score and liberties!
+   */
+  _findPureOwnTerritory(game, color) {
+    const opp = opponent(color);
+    const n = game.size * game.size;
+    const visited = new Uint8Array(n);
+    const pureOwn = new Set();
+    const maxRegionSize = Math.floor(n * 0.45); // Don't treat an almost-empty opening board as enclosed
+
+    for (let i = 0; i < n; i++) {
+      if (game.board[i] !== EMPTY || visited[i]) continue;
+      const region = [];
+      const stack = [i];
+      visited[i] = 1;
+      let touchesOwn = false;
+      let touchesOpp = false;
+
+      while (stack.length > 0) {
+        const cur = stack.pop();
+        region.push(cur);
+        for (const nb of game.neighbors(cur)) {
+          const c = game.board[nb];
+          if (c === EMPTY && !visited[nb]) {
+            visited[nb] = 1;
+            stack.push(nb);
+          } else if (c === color) {
+            touchesOwn = true;
+          } else if (c === opp) {
+            touchesOpp = true;
+          }
+        }
+      }
+
+      if (touchesOwn && !touchesOpp && region.length <= maxRegionSize) {
+        for (const pt of region) pureOwn.add(pt);
+      }
+    }
+    return pureOwn;
+  }
+
+  _countNearbyStones(game, x, y, radius, color = game.turn) {
     let own = 0;
     let opp = 0;
-    const color = game.turn;
     for (let dy = -radius; dy <= radius; dy++) {
       for (let dx = -radius; dx <= radius; dx++) {
         if (dx === 0 && dy === 0) continue;

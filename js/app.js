@@ -70,6 +70,8 @@ class LearnGOApp {
       lastCoachNote: '欢迎来到教练陪练！你执黑先行，绿点是最佳推荐，黄点是次选思路。',
       pendingBlunder: null, // { x, y, diagnosis, bestMove, punishmentSequence }
       aiThinking: false,
+      gameOver: null,       // { reason: 'resign'|'pass', winner, summary }
+      suggestPass: false,
       demoTimer: null
     };
 
@@ -119,6 +121,7 @@ class LearnGOApp {
       btnUndo: document.getElementById('btn-undo'),
       btnReset: document.getElementById('btn-reset'),
       btnPass: document.getElementById('btn-pass'),
+      btnResign: document.getElementById('btn-resign'),
       btnExportSgf: document.getElementById('btn-export-sgf'),
       toast: document.getElementById('toast')
     };
@@ -160,6 +163,7 @@ class LearnGOApp {
     this.dom.btnUndo.addEventListener('click', () => this.handleUndoClick());
     this.dom.btnReset.addEventListener('click', () => this.handleResetClick());
     this.dom.btnPass.addEventListener('click', () => this.handlePassClick());
+    this.dom.btnResign.addEventListener('click', () => this.handleResignClick());
     this.dom.btnExportSgf.addEventListener('click', () => this.handleExportSgf());
   }
 
@@ -175,6 +179,7 @@ class LearnGOApp {
     this.dom.modeButtons.forEach(b => b.classList.toggle('active', b.dataset.mode === this.mode));
     this.dom.sizeButtons.forEach(b => b.classList.toggle('active', parseInt(b.dataset.size, 10) === this.boardSize));
     this.dom.btnPass.style.display = this.mode === 'coach' ? '' : 'none';
+    this.dom.btnResign.style.display = this.mode === 'coach' ? '' : 'none';
     this.dom.btnExportSgf.style.display = this.mode === 'guided' ? 'none' : '';
     this.dom.btnDemo.style.display = this.mode === 'sandbox' ? 'none' : '';
   }
@@ -441,6 +446,8 @@ class LearnGOApp {
     }
     this.coachState.pendingBlunder = null;
     this.coachState.aiThinking = false;
+    this.coachState.gameOver = null;
+    this.coachState.suggestPass = false;
     this.coachState.lastCoachNote = preserveBoard
       ? '已无缝接管引导对局！现在由你自由发挥，教练会在每一步为你实时提示推荐点。'
       : '你执黑先行！绿点是最佳推荐，黄点是次选。如果下出明显亏损的棋，教练会温柔提醒并演示后果。';
@@ -459,17 +466,26 @@ class LearnGOApp {
   }
 
   async _refreshCoachRecommendations() {
-    if (this.game.turn !== BLACK) {
+    if (this.coachState.gameOver || this.game.turn !== BLACK) {
       this.coachState.recommendations = [];
+      this.coachState.suggestPass = false;
       this.boardView.setOverlays({ recommendations: [] });
       return;
     }
     const recs = await this.engine.getRecommendations(this.game, BLACK, 3);
     this.coachState.recommendations = recs;
+    this.coachState.suggestPass = recs.length === 0;
+    if (recs.length === 0) {
+      this.coachState.lastCoachNote = '双方边界已收完，棋盘上没有更有价值的落点了（再往自己地盘里下反而会损目减气）。建议点击「停一手」结束本局并点目结算！';
+    }
     this.boardView.setOverlays({ recommendations: recs, demoMoves: [] });
   }
 
   async _handleCoachBoardClick(x, y) {
+    if (this.coachState.gameOver) {
+      this.showToast('本局已结束，点击「重置」或「再来一局」重新开始');
+      return;
+    }
     if (this.coachState.aiThinking || this.game.turn !== BLACK) return;
     if (this.coachState.pendingBlunder) {
       this.showToast('请先选择「退回一步重走」或「坚持这步继续下」');
@@ -515,7 +531,21 @@ class LearnGOApp {
       const aiMove = await this.engine.pickMove(this.game, WHITE);
       if (aiMove.pass) {
         this.game.pass(WHITE);
-        this.coachState.lastCoachNote = `白棋停一手：${aiMove.reason}`;
+        this.coachState.aiThinking = false;
+        if (this.game.consecutivePasses >= 2) {
+          const sc = this.game.estimateScore();
+          this.coachState.gameOver = {
+            reason: 'pass',
+            winner: sc.leader,
+            summary: `双方连续停一手，终局点目：黑 ${sc.blackArea} 目 vs 白 ${sc.whiteTotal.toFixed(1)} 目（含贴目 ${sc.komi}），${sc.leader === BLACK ? '黑棋' : '白棋'}胜约 ${sc.margin.toFixed(1)} 目！`
+          };
+          this.boardView.clearOverlays();
+          this.boardView.render();
+          this._updateStatusBar();
+          this.renderCoachPanel();
+          return;
+        }
+        this.coachState.lastCoachNote = `白棋停一手：${aiMove.reason} 如果你也认为边界已收完，可以点击「停一手」直接结算！`;
       } else {
         this.game.play(aiMove.x, aiMove.y, WHITE);
         this.sound.play('stone');
@@ -575,8 +605,23 @@ class LearnGOApp {
       </div>
     `;
 
-    // Gentle Blunder Correction Card
-    if (this.coachState.pendingBlunder) {
+    // Game Over / Resign Summary Card
+    if (this.coachState.gameOver) {
+      const go = this.coachState.gameOver;
+      html += `
+        <div class="coach-card ${go.winner === BLACK ? 'success-card' : ''}">
+          <div class="coach-avatar">${go.reason === 'resign' ? '🏳️' : '🏁'}</div>
+          <div class="coach-text">
+            <h4>${go.reason === 'resign' ? '黑棋中盘认输 · 白胜' : (go.winner === BLACK ? '终局结算 · 黑棋胜！' : '终局结算 · 白棋胜')}</h4>
+            <p>${go.summary}</p>
+          </div>
+        </div>
+        <div class="inline-actions">
+          <button class="btn-primary full-width" id="btn-coach-rematch">↺ 再来一局</button>
+          <button class="btn-secondary full-width" id="btn-coach-export">📋 导出本局 SGF 复盘</button>
+        </div>
+      `;
+    } else if (this.coachState.pendingBlunder) {
       const b = this.coachState.pendingBlunder;
       html += `
         <div class="feedback-card fb-blunder">
@@ -601,7 +646,13 @@ class LearnGOApp {
         </div>
       `;
 
-      if (this.coachState.recommendations.length > 0) {
+      if (this.coachState.suggestPass) {
+        html += `
+          <div class="inline-actions">
+            <button class="btn-primary full-width" id="btn-suggest-pass">⏭ 停一手并进入结算</button>
+          </div>
+        `;
+      } else if (this.coachState.recommendations.length > 0) {
         html += `<div class="section-label">当前推荐落点（点击卡片可直接落子）：</div><div class="choice-list">`;
         for (const rec of this.coachState.recommendations) {
           html += `
@@ -619,6 +670,16 @@ class LearnGOApp {
     }
 
     this.dom.panelContainer.innerHTML = html;
+
+    // Bind game-over & suggest-pass buttons
+    const btnRematch = document.getElementById('btn-coach-rematch');
+    if (btnRematch) btnRematch.addEventListener('click', () => this.startCoachMode(false));
+
+    const btnExport = document.getElementById('btn-coach-export');
+    if (btnExport) btnExport.addEventListener('click', () => this.handleExportSgf());
+
+    const btnSuggestPass = document.getElementById('btn-suggest-pass');
+    if (btnSuggestPass) btnSuggestPass.addEventListener('click', () => this.handlePassClick());
 
     // Bind blunder buttons
     const btnUndo = document.getElementById('btn-blunder-undo');
@@ -1001,16 +1062,40 @@ class LearnGOApp {
   }
 
   async handlePassClick() {
-    if (this.mode !== 'coach' || this.coachState.aiThinking || this.game.turn !== BLACK) return;
+    if (this.mode !== 'coach' || this.coachState.gameOver || this.coachState.aiThinking || this.game.turn !== BLACK) return;
     this.game.pass(BLACK);
     this.showToast('黑棋停一手');
     if (this.game.consecutivePasses >= 2) {
       const sc = this.game.estimateScore();
-      this.coachState.lastCoachNote = `双方连续停一手，对局结束！估算结果：${sc.leader === BLACK ? '黑棋' : '白棋'}胜约 ${sc.margin.toFixed(1)} 目。`;
+      this.coachState.gameOver = {
+        reason: 'pass',
+        winner: sc.leader,
+        summary: `双方连续停一手，终局点目：黑 ${sc.blackArea} 目 vs 白 ${sc.whiteTotal.toFixed(1)} 目（含贴目 ${sc.komi}），${sc.leader === BLACK ? '黑棋' : '白棋'}胜约 ${sc.margin.toFixed(1)} 目！`
+      };
+      this.boardView.clearOverlays();
       this.renderCoachPanel();
       return;
     }
     await this._triggerCoachAiReply();
+  }
+
+  handleResignClick() {
+    if (this.mode !== 'coach' || this.coachState.gameOver) return;
+    if (this.coachState.demoTimer) {
+      clearTimeout(this.coachState.demoTimer);
+      this.coachState.demoTimer = null;
+    }
+    this.coachState.aiThinking = false;
+    this.coachState.pendingBlunder = null;
+    const sc = this.game.estimateScore();
+    this.coachState.gameOver = {
+      reason: 'resign',
+      winner: WHITE,
+      summary: `已认输（共走 ${this.game.moves.length} 手，终局估算黑 ${sc.blackArea} 目 vs 白 ${sc.whiteTotal.toFixed(1)} 目）。围棋进步最快的方式就是多下多复盘，随时可以再来一局！`
+    };
+    this.boardView.clearOverlays();
+    this.renderCoachPanel();
+    this.showToast('黑方已认输');
   }
 
   handleExportSgf() {

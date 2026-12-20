@@ -447,8 +447,15 @@ class LearnGOApp {
 
     this.boardView.clearOverlays();
     this.boardView.resize();
-    await this._refreshCoachRecommendations();
-    this.renderCoachPanel();
+
+    // If transitioning from a guided lesson that ended on Black's move, let White AI reply immediately
+    if (this.game.turn === WHITE) {
+      this.coachState.lastCoachNote = '已无缝接管引导对局！现在轮到教练白棋应手，马上落子……';
+      await this._triggerCoachAiReply();
+    } else {
+      await this._refreshCoachRecommendations();
+      this.renderCoachPanel();
+    }
   }
 
   async _refreshCoachRecommendations() {

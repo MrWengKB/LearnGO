@@ -38,9 +38,11 @@ export class GoBoardView {
       weakPoints: []       // { x, y, label }
     };
 
-    // Cached layout metrics
+    // Cached layout metrics & offscreen static board cache (prevents flicker)
     this.metrics = { width: 500, height: 500, padding: 36, cellSize: 50, dpr: 1 };
     this.woodPatternCanvas = null;
+    this.staticBoardCanvas = null;
+    this.staticCacheKey = '';
 
     this._bindEvents();
     this._setupResizeObserver();
@@ -90,19 +92,26 @@ export class GoBoardView {
     const rect = parent.getBoundingClientRect();
     const cssSize = Math.max(260, Math.floor(Math.min(rect.width, rect.height || rect.width)));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    this.canvas.style.width = `${cssSize}px`;
-    this.canvas.style.height = `${cssSize}px`;
-    this.canvas.width = Math.floor(cssSize * dpr);
-    this.canvas.height = Math.floor(cssSize * dpr);
+    const targetW = Math.floor(cssSize * dpr);
+    const targetH = Math.floor(cssSize * dpr);
 
     const size = this.game ? this.game.size : 9;
     const padding = Math.round(cssSize * (size === 19 ? 0.068 : 0.088));
     const gridSpan = cssSize - padding * 2;
     const cellSize = gridSpan / (size - 1);
 
+    const dimensionsChanged = this.canvas.width !== targetW || this.canvas.height !== targetH;
+
     this.metrics = { width: cssSize, height: cssSize, padding, cellSize, dpr };
-    this._generateWoodTexture(cssSize);
+
+    if (dimensionsChanged) {
+      this.canvas.style.width = `${cssSize}px`;
+      this.canvas.style.height = `${cssSize}px`;
+      this.canvas.width = targetW;
+      this.canvas.height = targetH;
+      this._generateWoodTexture(cssSize);
+      this.staticCacheKey = '';
+    }
     this.render();
   }
 
@@ -187,11 +196,8 @@ export class GoBoardView {
       const pt = getGridPoint(e.clientX, e.clientY);
       if (!pt) return;
 
-      // Mobile touch confirmation: first tap previews, second tap confirms
-      const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-      const useConfirm = this.layers.touchConfirm || (isCoarse && this.game && this.game.size >= 13);
-
-      if (useConfirm) {
+      // Only require two taps when user explicitly turns on "二次点击确认"
+      if (this.layers.touchConfirm) {
         if (this.pendingTouchPt && this.pendingTouchPt.x === pt.x && this.pendingTouchPt.y === pt.y) {
           this.pendingTouchPt = null;
           this.onIntersectionClick(pt.x, pt.y);
@@ -214,11 +220,39 @@ export class GoBoardView {
     };
   }
 
+  _ensureStaticBoardCache() {
+    const { width, height, dpr } = this.metrics;
+    const size = this.game.size;
+    const key = `${width}x${height}_${dpr}_${size}_${this.layers.showCoords}`;
+    if (this.staticBoardCanvas && this.staticCacheKey === key) return;
+
+    const off = document.createElement('canvas');
+    off.width = Math.floor(width * dpr);
+    off.height = Math.floor(height * dpr);
+    const octx = off.getContext('2d');
+    octx.save();
+    octx.scale(dpr, dpr);
+
+    if (this.woodPatternCanvas) {
+      octx.drawImage(this.woodPatternCanvas, 0, 0, width, height);
+    } else {
+      octx.fillStyle = '#dcb578';
+      octx.fillRect(0, 0, width, height);
+    }
+    this._drawGrid(octx);
+    if (this.layers.showCoords) {
+      this._drawCoordinates(octx);
+    }
+    octx.restore();
+
+    this.staticBoardCanvas = off;
+    this.staticCacheKey = key;
+  }
+
   render() {
     if (!this.game) return;
-    const { width, height, padding, cellSize, dpr } = this.metrics;
+    const { width, height, dpr } = this.metrics;
     const size = this.game.size;
-    // Recalculate cellSize in case board size changed without container resize
     const targetPadding = Math.round(width * (size === 19 ? 0.068 : 0.088));
     const targetCell = (width - targetPadding * 2) / (size - 1);
     this.metrics.padding = targetPadding;
@@ -228,35 +262,43 @@ export class GoBoardView {
     ctx.save();
     ctx.scale(dpr, dpr);
 
-    // 1. Wood background
-    if (this.woodPatternCanvas) {
-      ctx.drawImage(this.woodPatternCanvas, 0, 0, width, height);
+    const hasUnderGridLayers = this.layers.showInfluence || !!this.overlays.focusMask;
+
+    if (!hasUnderGridLayers) {
+      // Fast zero-flicker blit of cached wood + grid + coords
+      this._ensureStaticBoardCache();
+      ctx.drawImage(this.staticBoardCanvas, 0, 0, width, height);
     } else {
-      ctx.fillStyle = '#dcb578';
-      ctx.fillRect(0, 0, width, height);
-    }
+      // 1. Wood background
+      if (this.woodPatternCanvas) {
+        ctx.drawImage(this.woodPatternCanvas, 0, 0, width, height);
+      } else {
+        ctx.fillStyle = '#dcb578';
+        ctx.fillRect(0, 0, width, height);
+      }
 
-    // 2. Influence / territory overlay (under grid lines for cleanliness)
-    if (this.layers.showInfluence) {
-      this._drawInfluenceLayer(ctx);
-    }
+      // 2. Influence / territory overlay (under grid lines for cleanliness)
+      if (this.layers.showInfluence) {
+        this._drawInfluenceLayer(ctx);
+      }
 
-    // 3. Phase 1 Focus Mask (softly dims non-focus intersections)
-    if (this.overlays.focusMask) {
-      this._drawFocusMask(ctx);
-    }
+      // 3. Phase 1 Focus Mask (softly dims non-focus intersections)
+      if (this.overlays.focusMask) {
+        this._drawFocusMask(ctx);
+      }
 
-    // 4. Grid lines & Star points
-    this._drawGrid(ctx);
+      // 4. Grid lines & Star points
+      this._drawGrid(ctx);
 
-    // 5. Connection lines (when influence layer is active)
-    if (this.layers.showInfluence) {
-      this._drawConnectionLines(ctx);
-    }
+      // 5. Connection lines (when influence layer is active)
+      if (this.layers.showInfluence) {
+        this._drawConnectionLines(ctx);
+      }
 
-    // 6. Coordinates
-    if (this.layers.showCoords) {
-      this._drawCoordinates(ctx);
+      // 6. Coordinates
+      if (this.layers.showCoords) {
+        this._drawCoordinates(ctx);
+      }
     }
 
     // 7. Stones

@@ -52,13 +52,24 @@ export class HeuristicEngine extends EngineAdapter {
     const scored = this._scoreAllMoves(game, color);
     if (scored.length === 0) return [];
 
-    // Pick diverse top moves (avoid recommending 3 adjacent points unless urgent)
+    // Prefer safe moves (avoid recommending self-atari unless no safe moves exist)
+    const safeScored = scored.filter(m => !m.flags.selfAtari);
+    const candidates = safeScored.length > 0 ? safeScored : scored;
+
+    // Pick diverse top moves that are genuinely close in quality to the best move
     const picked = [];
-    for (const cand of scored) {
+    const best = candidates[0];
+    for (const cand of candidates) {
       if (picked.length === 0) {
         picked.push(cand);
       } else {
-        const tooClose = picked.some(p => Math.abs(p.x - cand.x) + Math.abs(p.y - cand.y) <= 1 && cand.score < picked[0].score - 8);
+        // Never recommend a secondary move that would trigger a blunder warning
+        const gap = best.score - cand.score;
+        if (gap > 16) break;
+        if (best.flags.urgentTactical && !cand.flags.urgentTactical) continue;
+        if (cand.flags.earlyFirstLine) continue;
+
+        const tooClose = picked.some(p => Math.abs(p.x - cand.x) + Math.abs(p.y - cand.y) <= 1 && gap > 6);
         if (!tooClose) picked.push(cand);
       }
       if (picked.length >= limit) break;
@@ -105,14 +116,25 @@ export class HeuristicEngine extends EngineAdapter {
     }
 
     const allScored = this._scoreAllMoves(gameBefore, color);
-    const best = allScored[0];
+    const safeScored = allScored.filter(m => !m.flags.selfAtari);
+    const best = safeScored.length > 0 ? safeScored[0] : allScored[0];
     const userCand = allScored.find(m => m.x === x && m.y === y);
 
     if (!best || !userCand) {
       return { legal: true, isBlunder: false };
     }
 
+    // Never contradict the top recommended move (or any move essentially tied with it)
     const gap = best.score - userCand.score;
+    const isTopRec = (userCand.x === best.x && userCand.y === best.y);
+    if (isTopRec) {
+      return {
+        legal: true,
+        isBlunder: false,
+        praise: `好棋！${xyToCoord(x, y, gameBefore.size)} ${userCand.reason}`
+      };
+    }
+
     const isSelfAtari = userCand.flags.selfAtari;
     const missedUrgent = best.flags.urgentTactical && !userCand.flags.urgentTactical && gap >= 22;
     const earlyFirstLine = userCand.flags.earlyFirstLine && gap >= 18;

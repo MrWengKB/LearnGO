@@ -1,0 +1,288 @@
+{
+  "id": "guided-9x9-core",
+  "title": "9×9 新手四阶段完整引导",
+  "subtitle": "从空棋盘到中盘定型，一步步看懂围棋如何从“几个子”变成“一大片”",
+  "boardSize": 9,
+  "stages": [
+    { "id": 1, "name": "占角与守角", "desc": "理解“金角”，先在角部站稳脚跟" },
+    { "id": 2, "name": "接触与定式对比", "desc": "对比正手、俗手、恶手的真实差距" },
+    { "id": 3, "name": "拆边与势力连接", "desc": "把孤立的角部连成一整片阵地" },
+    { "id": 4, "name": "中盘攻防过渡", "desc": "分辨急所与大场，顺利进入自由对弈" }
+  ],
+  "steps": [
+    {
+      "stage": 1,
+      "moveNumber": 1,
+      "player": "B",
+      "focusZone": "corners",
+      "prompt": "【阶段 1：占角】空棋盘第一手，牢记口诀“金角银边草肚皮”。我们先只看高亮的角部区域，点击绿色推荐点占领左下角！",
+      "recommended": [
+        {
+          "coord": "C3",
+          "label": "最佳 · 星位占角",
+          "reason": "三三/星位一带用最少的棋子就能围住角落实地，进可攻边、退可守角。",
+          "variation": [
+            { "coord": "C3", "player": "B", "note": "黑棋先占左下金角" },
+            { "coord": "G7", "player": "W", "note": "白棋占对角回应" },
+            { "coord": "G3", "player": "B", "note": "黑棋再占右下角，准备连成下边！" }
+          ]
+        },
+        {
+          "coord": "G3",
+          "label": "佳 · 右下占角",
+          "reason": "对称角部同样是非常扎实的开局第一手。"
+        }
+      ],
+      "commonMistakes": [
+        {
+          "coord": "E5",
+          "quality": "vulgar",
+          "reason": "天元四周空旷，9×9 虽然可以下，但新手先学占角更容易直观理解“围地”。",
+          "variation": [
+            { "coord": "E5", "player": "B", "note": "黑棋下在正中" },
+            { "coord": "C3", "player": "W", "note": "白棋顺势抢占金角" },
+            { "coord": "G7", "player": "B", "note": "黑棋再补角" }
+          ]
+        }
+      ],
+      "aiReply": {
+        "coord": "G7",
+        "player": "W",
+        "reason": "白棋也遵循“金角”原则，占领了右上角的星位。"
+      }
+    },
+    {
+      "stage": 1,
+      "moveNumber": 3,
+      "player": "B",
+      "focusZone": "corners",
+      "prompt": "【阶段 1：再占一角】盘面上还有两个空角（右下角和左上角）。试试占据右下角 G3，和左下角遥相呼应！",
+      "recommended": [
+        {
+          "coord": "G3",
+          "label": "最佳 · 呼应双角",
+          "reason": "占领 G3 后，黑棋在下方拥有了两个支点，很快就能连成一整条“下边阵地”。"
+        },
+        {
+          "coord": "C7",
+          "label": "佳 · 占左上角",
+          "reason": "占领左上角也能和左下角形成左边呼应。"
+        }
+      ],
+      "commonMistakes": [],
+      "aiReply": {
+        "coord": "C7",
+        "player": "W",
+        "reason": "白棋占据最后一个空角 C7。至此，四个角全部归属完毕，阶段 1 完成！"
+      }
+    },
+    {
+      "stage": 2,
+      "moveNumber": 5,
+      "player": "B",
+      "mode": "compare3",
+      "prompt": "【阶段 2：三选一对比】现在四角已定，轮到黑棋决定下边怎么走。棋盘上标出了 A、B、C 三个候选点（1个正手、1个俗手、1个恶手），点击任意一个看看后续变化！",
+      "recommended": [
+        {
+          "coord": "E3",
+          "choiceLetter": "A",
+          "label": "A · 正手（拆边连片）",
+          "reason": "E3 恰好落在 C3 和 G3 正中间，一子就把两个角连成一整片稳固的下边领地！",
+          "variation": [
+            { "coord": "E3", "player": "B", "note": "黑棋正手拆边，两角瞬间连成一片" },
+            { "coord": "E7", "player": "W", "note": "白棋只能回防上方" },
+            { "coord": "C5", "player": "B", "note": "黑棋继续顺势向左边扩张！" }
+          ]
+        }
+      ],
+      "commonMistakes": [
+        {
+          "coord": "D3",
+          "choiceLetter": "B",
+          "quality": "vulgar",
+          "label": "B · 俗手（步伐太小）",
+          "reason": "D3 离 C3 太近，棋子挤在一起效率不高（俗称“凝形”），反而把右侧空档留给了白棋。",
+          "variationSummary": "看！因为步伐太小，白棋趁机在 F4 压住，下边空间被白棋压缩了一大块。",
+          "variation": [
+            { "coord": "D3", "player": "B", "note": "黑棋紧贴着走，步调偏慢" },
+            { "coord": "F4", "player": "W", "note": "白棋顺势压低黑棋右下角" },
+            { "coord": "F3", "player": "B", "note": "黑棋被迫在三线苦守" },
+            { "coord": "E5", "player": "W", "note": "白棋轻松抢占中腹要点！" }
+          ]
+        },
+        {
+          "coord": "A2",
+          "choiceLetter": "C",
+          "quality": "mistake",
+          "label": "C · 恶手（边角爬行）",
+          "reason": "开局阶段跑到一路线（死亡线）爬行几乎围不到地，等于白白送给对手一次先手！",
+          "variationSummary": "看！黑棋在一路线浪费一手，白棋立刻抢占 E3 打入下边，把黑棋两角硬生生割裂开！",
+          "variation": [
+            { "coord": "A2", "player": "B", "note": "黑棋在一路线落子，效率极低" },
+            { "coord": "E3", "player": "W", "note": "白棋立刻抢占下边要点，分割黑棋两角！" },
+            { "coord": "D3", "player": "B", "note": "黑棋被迫防守左下" },
+            { "coord": "F4", "player": "W", "note": "白棋顺势出头，黑棋下边完全破碎！" }
+          ]
+        }
+      ],
+      "aiReply": {
+        "coord": "E7",
+        "player": "W",
+        "reason": "白棋也赶紧在 E7 拆边，把上方两个白角连成一片，防止黑棋打入。"
+      }
+    },
+    {
+      "stage": 2,
+      "moveNumber": 7,
+      "player": "B",
+      "mode": "compare3",
+      "prompt": "【阶段 2：左边争夺】上下两边都已成形，现在轮到抢占“左边”的大场！请再次在 A、B、C 中挑出最舒展的一手：",
+      "recommended": [
+        {
+          "coord": "C5",
+          "choiceLetter": "A",
+          "label": "A · 正手（二间拆兼挂角）",
+          "reason": "C5 距离 C3 隔一格，既稳稳连住了左下角，又顺势向上方白角施压，攻守兼备！",
+          "variation": [
+            { "coord": "C5", "player": "B", "note": "黑棋舒展跳起，连结左下并压迫白棋" },
+            { "coord": "D6", "player": "W", "note": "白棋被迫退守中腹" },
+            { "coord": "E5", "player": "B", "note": "黑棋顺势占领中腹制高点！" }
+          ]
+        }
+      ],
+      "commonMistakes": [
+        {
+          "coord": "B4",
+          "choiceLetter": "B",
+          "quality": "vulgar",
+          "label": "B · 俗手（过早龟缩二线）",
+          "reason": "B4 太低了！在对方还没逼近时就缩到二线，白棋顺势从上面罩住，黑棋就出不了头了。",
+          "variationSummary": "看！黑棋主动走低，白棋在 C5 轻松镇住，把黑棋压缩在底部。",
+          "variation": [
+            { "coord": "B4", "player": "B", "note": "黑棋提前退缩到二线" },
+            { "coord": "C5", "player": "W", "note": "白棋立刻在外面盖住！" },
+            { "coord": "C4", "player": "B", "note": "黑棋只能在里面委屈连回" },
+            { "coord": "E5", "player": "W", "note": "白棋控制了整片中腹！" }
+          ]
+        },
+        {
+          "coord": "A5",
+          "choiceLetter": "C",
+          "quality": "mistake",
+          "label": "C · 恶手（一路死亡线）",
+          "reason": "A5 在最边缘的一路线，既围不住地也帮不到大局，白棋反手抢占 C5 就大占便宜。",
+          "variationSummary": "看！白棋直接抢占 C5 后，A5 变成一颗孤零零的废子。",
+          "variation": [
+            { "coord": "A5", "player": "B", "note": "黑棋误入一路线" },
+            { "coord": "C5", "player": "W", "note": "白棋抢占左边三线要点" },
+            { "coord": "B5", "player": "B", "note": "黑棋勉强爬出" },
+            { "coord": "C4", "player": "W", "note": "白棋反攻左下角，黑棋全面被动！" }
+          ]
+        }
+      ],
+      "aiReply": {
+        "coord": "D6",
+        "player": "W",
+        "reason": "白棋在 D6 跳出，既保护了左上角，又开始向中央伸展。"
+      }
+    },
+    {
+      "stage": 3,
+      "moveNumber": 9,
+      "player": "B",
+      "autoInfluence": true,
+      "prompt": "【阶段 3：势力与连接】我已为你打开“势力阴影与连接线”图层！观察虚线：现在黑棋的 C5、C3、E3、G3 已经围出一片雏形，点击 E5 把左边和下边连成一整座厚壁！",
+      "recommended": [
+        {
+          "coord": "E5",
+          "label": "最佳 · 天元连片",
+          "reason": "E5 像一座桥梁，把左边的 C5 和下方的 E3 牢牢串联起来，整块黑棋领地瞬间立体起来！"
+        },
+        {
+          "coord": "D4",
+          "label": "佳 · 稳健守中",
+          "reason": "D4 也很扎实，把左下角和左边守得滴水不漏。"
+        }
+      ],
+      "commonMistakes": [],
+      "aiReply": {
+        "coord": "F6",
+        "player": "W",
+        "reason": "白棋在 F6 补强中央，把上方两个角和中腹也连在一起。"
+      }
+    },
+    {
+      "stage": 3,
+      "moveNumber": 11,
+      "player": "B",
+      "autoInfluence": true,
+      "prompt": "【阶段 3：右边拆边】看看右边（G 列）：G3 下面还空着一大块，点击 G5 拆边，把右下角和中央 E5 也连成一片！",
+      "recommended": [
+        {
+          "coord": "G5",
+          "label": "最佳 · 拆边成型",
+          "reason": "G5 既扩张了右边阵地，又压缩了白棋右上角，现在黑棋的“大阵”已经彻底成型了！"
+        }
+      ],
+      "commonMistakes": [],
+      "aiReply": {
+        "coord": "F5",
+        "player": "W",
+        "reason": "注意！白棋下在 F5 楔入黑棋 E5 和 G5 之间，准备分断我们的棋形！"
+      }
+    },
+    {
+      "stage": 4,
+      "moveNumber": 13,
+      "player": "B",
+      "weakPoints": ["F4"],
+      "prompt": "【阶段 4：急所补断】中盘最关键的能力是看“哪里急”！白棋刚下在 F5，红色虚线圆圈（F4）是黑棋的断点。如果不管，黑棋会被劈成两半——立刻点击 F4 补断！",
+      "recommended": [
+        {
+          "coord": "F4",
+          "label": "最佳 · 急所补断",
+          "reason": "稳稳粘住断点！不仅把 E5 和 G5 连为一体，还顺势把白棋 F5 顶在外面，阵地滴水不漏！"
+        }
+      ],
+      "commonMistakes": [
+        {
+          "coord": "B3",
+          "quality": "mistake",
+          "reason": "B3 是不急的小官子，如果脱先不管 F4，白棋一冲进来，黑棋整片下边就会被撕裂！",
+          "variationSummary": "看！脱先不补断的后果：白棋直接冲进 F4，黑棋右边立刻陷入危机。",
+          "variation": [
+            { "coord": "B3", "player": "B", "note": "黑棋脱先去走小地方" },
+            { "coord": "F4", "player": "W", "note": "白棋果断冲断！" },
+            { "coord": "G4", "player": "B", "note": "黑棋被迫挡住" },
+            { "coord": "E4", "player": "W", "note": "白棋反手叫吃，黑棋阵脚大乱！" }
+          ]
+        }
+      ],
+      "aiReply": {
+        "coord": "D5",
+        "player": "W",
+        "reason": "白棋转而从左边 D5 靠上来，试图在左边寻找突破口。"
+      }
+    },
+    {
+      "stage": 4,
+      "moveNumber": 15,
+      "player": "B",
+      "weakPoints": ["D4"],
+      "prompt": "【阶段 4：收官前定型】白棋靠在 D5 同样想切断我们的 C5 和 E5。点击 D4 稳健接住，把左边、中央和下边彻底连成铜墙铁壁！",
+      "recommended": [
+        {
+          "coord": "D4",
+          "label": "最佳 · 稳健联络",
+          "reason": "漂亮！这步棋把所有断点补得干干净净，你已经完整走完了从空棋盘到中盘定型的全过程！"
+        }
+      ],
+      "commonMistakes": [],
+      "aiReply": {
+        "coord": "C6",
+        "player": "W",
+        "reason": "白棋退回 C6 守住左上角。现在双方阵营清晰，你可以点击下方按钮进入「教练陪练」亲自把这盘棋下完！"
+      }
+    }
+  ]
+}

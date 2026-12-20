@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>LearnGO — 围棋新手“手把手”引导教练</title>
+  <meta name="description" content="不是与AI对战，而是由AI带着走。LearnGO通过分阶段引导、可视化推荐点、势力连接线与白话中文解说，手把手带新手走完从空棋盘到中盘定型的完整过程。">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部极简控制栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">
+          <span class="stone-b"></span>
+          <span class="stone-w"></span>
+        </span>
+        <div class="brand-text">
+          <h1>LearnGO</h1>
+          <span class="brand-sub">围棋手把手引导教练</span>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" aria-label="教学模式切换">
+        <button class="mode-tab active" data-mode="guided">分阶段引导</button>
+        <button class="mode-tab" data-mode="coach">教练陪练</button>
+        <button class="mode-tab" data-mode="sandbox">棋谱推演</button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="size-group" aria-label="棋盘尺寸切换">
+          <button class="size-pill active" data-size="9" title="入门推荐">9×9</button>
+          <button class="size-pill" data-size="13">13×13</button>
+          <button class="size-pill" data-size="19">19×19</button>
+        </div>
+        <button class="sound-btn" id="btn-sound" title="开关落子音效">🔊 音效</button>
+      </div>
+    </header>
+
+    <!-- 主内容区：左侧棋盘 + 右侧教练解说面板 -->
+    <main class="workspace">
+      <section class="board-section">
+        <div class="board-status-bar">
+          <span id="status-turn">⚫ 黑棋落子 · 第 0 手</span>
+          <span id="status-captures">提子：黑 0 / 白 0</span>
+          <span id="status-coord">坐标：—</span>
+        </div>
+
+        <div class="board-frame">
+          <canvas id="go-board" aria-label="围棋棋盘"></canvas>
+        </div>
+
+        <div class="layer-bar" aria-label="视觉辅助图层开关">
+          <label class="layer-toggle">
+            <input type="checkbox" id="toggle-hints" checked>
+            <span>推荐落点</span>
+          </label>
+          <label class="layer-toggle">
+            <input type="checkbox" id="toggle-numbers">
+            <span>显示手数</span>
+          </label>
+          <label class="layer-toggle">
+            <input type="checkbox" id="toggle-influence">
+            <span>势力与连接线</span>
+          </label>
+          <label class="layer-toggle">
+            <input type="checkbox" id="toggle-touch-confirm">
+            <span>二次点击确认</span>
+          </label>
+        </div>
+      </section>
+
+      <aside class="coach-panel">
+        <div class="coach-panel-body" id="coach-panel-body">
+          <!-- 由 app.js 动态渲染当前模式的引导/陪练/棋谱面板 -->
+        </div>
+
+        <div class="action-bar">
+          <button class="action-btn accent" id="btn-hint">💡 提示</button>
+          <button class="action-btn" id="btn-demo">🎬 演示后续</button>
+          <button class="action-btn" id="btn-undo">↩ 悔棋</button>
+          <button class="action-btn" id="btn-pass" style="display:none;">⏭ 停一手</button>
+          <button class="action-btn" id="btn-export-sgf" style="display:none;">📋 导出SGF</button>
+          <button class="action-btn danger" id="btn-reset">↺ 重置</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

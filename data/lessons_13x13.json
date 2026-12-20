@@ -1,0 +1,160 @@
+{
+  "id": "guided-13x13-core",
+  "title": "13×13 进阶四阶段引导",
+  "subtitle": "在 13 路棋盘上体验清晰的金角、银边与中盘过渡",
+  "boardSize": 13,
+  "stages": [
+    { "id": 1, "name": "占角与布局", "desc": "抢占星位金角，确立全局支点" },
+    { "id": 2, "name": "挂角三选一", "desc": "体会挂角的轻重缓急与正俗恶对比" },
+    { "id": 3, "name": "拆边连成大片", "desc": "借助势力图把边路连成完整阵地" },
+    { "id": 4, "name": "中盘攻防过渡", "desc": "稳固边角边界，向中腹推进" }
+  ],
+  "steps": [
+    {
+      "stage": 1,
+      "moveNumber": 1,
+      "player": "B",
+      "focusZone": "corners",
+      "prompt": "【阶段 1：占领金角】13×13 棋盘既有开阔的边路，又不会太大。我们先占领右下角星位 K4！",
+      "recommended": [
+        { "coord": "K4", "label": "最佳 · 右下星位", "reason": "星位视野开阔，既能守角又方便向两条边发展。" },
+        { "coord": "D4", "label": "佳 · 左下星位", "reason": "占据左下角星位同样是非常稳健的开局。" }
+      ],
+      "commonMistakes": [],
+      "aiReply": {
+        "coord": "D10",
+        "player": "W",
+        "reason": "白棋占据左上角星位 D10，双方各自先取一个金角。"
+      }
+    },
+    {
+      "stage": 1,
+      "moveNumber": 3,
+      "player": "B",
+      "focusZone": "corners",
+      "prompt": "【阶段 1：二连星布局】再占左下角星位 D4，让黑棋在下方形成左右呼应的“二连星”！",
+      "recommended": [
+        { "coord": "D4", "label": "最佳 · 形成二连星", "reason": "D4 与 K4 遥相呼应，下一步就能轻松把整条下边连起来。" }
+      ],
+      "commonMistakes": [],
+      "aiReply": {
+        "coord": "K10",
+        "player": "W",
+        "reason": "白棋占领右上角 K10，也摆出对称的二连星。"
+      }
+    },
+    {
+      "stage": 2,
+      "moveNumber": 5,
+      "player": "B",
+      "mode": "compare3",
+      "prompt": "【阶段 2：挂角三选一】四角占完，现在轮到主动挂白棋左上角（D10）！请从 A、B、C 中选出最合理的挂角点：",
+      "recommended": [
+        {
+          "coord": "C8",
+          "choiceLetter": "A",
+          "label": "A · 正手（小飞挂角）",
+          "reason": "C8 离白棋不远不近，既威胁左上角，又能和自己的左下角 D4 形成呼应！",
+          "variation": [
+            { "coord": "C8", "player": "B", "note": "黑棋轻灵小飞挂角" },
+            { "coord": "F11", "player": "W", "note": "白棋小飞应，稳守角地" },
+            { "coord": "C6", "player": "B", "note": "黑棋顺势拆边，左边一片开阔！" }
+          ]
+        }
+      ],
+      "commonMistakes": [
+        {
+          "coord": "C9",
+          "choiceLetter": "B",
+          "quality": "vulgar",
+          "label": "B · 俗手（贴得太近）",
+          "reason": "C9 直接贴着白棋走，等于主动给白棋借力走厚，新手容易在这里陷入被动。",
+          "variationSummary": "看！黑棋靠得太紧，白棋顺势扳起反击，把外势全拿走了。",
+          "variation": [
+            { "coord": "C9", "player": "B", "note": "黑棋无理贴近" },
+            { "coord": "D9", "player": "W", "note": "白棋果断扳出" },
+            { "coord": "C8", "player": "B", "note": "黑棋被迫退让" },
+            { "coord": "E9", "player": "W", "note": "白棋借机把左上角和外围全部走厚！" }
+          ]
+        },
+        {
+          "coord": "A8",
+          "choiceLetter": "C",
+          "quality": "mistake",
+          "label": "C · 恶手（一路死亡线）",
+          "reason": "下在一路线完全威胁不到白角，白棋轻松守角还能反过来压制黑棋。",
+          "variationSummary": "看！白棋直接守角后，A8 毫无作为。",
+          "variation": [
+            { "coord": "A8", "player": "B", "note": "黑棋误走一路线" },
+            { "coord": "F11", "player": "W", "note": "白棋笑纳左上角大空" },
+            { "coord": "C6", "player": "B", "note": "黑棋再想补左边" },
+            { "coord": "C9", "player": "W", "note": "白棋顺势向下压迫，黑棋落后两拍！" }
+          ]
+        }
+      ],
+      "aiReply": {
+        "coord": "F11",
+        "player": "W",
+        "reason": "白棋选择最经典的小飞应（F11），把左上角实地稳稳守住。"
+      }
+    },
+    {
+      "stage": 3,
+      "moveNumber": 7,
+      "player": "B",
+      "autoInfluence": true,
+      "prompt": "【阶段 3：拆边连成大片】势力与连接辅助线已开启！点击下边正中的 G4，把左下角 D4 和右下角 K4 连成一整片壮观的下边领地！",
+      "recommended": [
+        { "coord": "G4", "label": "最佳 · 下边大场", "reason": "一子落定，整个下边从孤立的两颗星变成了连绵起伏的大阵地！" }
+      ],
+      "commonMistakes": [],
+      "aiReply": {
+        "coord": "G10",
+        "player": "W",
+        "reason": "白棋也在上边 G10 拆边，双方形成南北对峙的大格局。"
+      }
+    },
+    {
+      "stage": 3,
+      "moveNumber": 9,
+      "player": "B",
+      "autoInfluence": true,
+      "prompt": "【阶段 3：左边联络】再看看左边，C8 和 D4 之间还有空隙。点击 C6 做“二间拆”，把左边也和下边融为一体！",
+      "recommended": [
+        { "coord": "C6", "label": "最佳 · 左边联络", "reason": "漂亮！左边和下边完全连通，黑棋现在拥有了清晰而厚实的大本营。" }
+      ],
+      "commonMistakes": [],
+      "aiReply": {
+        "coord": "L8",
+        "player": "W",
+        "reason": "白棋见左边已成黑棋地盘，转而在右边 L8 展开攻势。"
+      }
+    },
+    {
+      "stage": 4,
+      "moveNumber": 11,
+      "player": "B",
+      "prompt": "【阶段 4：右边急所】白棋在 L8 扩张右边，如果不管，白棋会把右边连成大片。点击 K7 跳起，既守住右下角外围又限制白棋！",
+      "recommended": [
+        { "coord": "K7", "label": "最佳 · 攻防兼备", "reason": "K7 既防止白棋继续下压，又顺势把视野伸向中腹，是中盘过渡的绝佳一手。" }
+      ],
+      "commonMistakes": [],
+      "aiReply": {
+        "coord": "J8",
+        "player": "W",
+        "reason": "白棋在 J8 靠上来，中盘接触战正式打响！"
+      }
+    },
+    {
+      "stage": 4,
+      "moveNumber": 13,
+      "player": "B",
+      "prompt": "【阶段 4：稳健长出】面对白棋 J8 的逼近，点击 J7 稳健长出，不给白棋切断的机会，顺利完成布局到中盘的过渡！",
+      "recommended": [
+        { "coord": "J7", "label": "最佳 · 厚实定型", "reason": "非常扎实！你已经掌握了 13×13 的完整开局与中盘过渡思路，接下来可以进入「教练陪练」自由发挥！" }
+      ],
+      "commonMistakes": [],
+      "aiReply": null
+    }
+  ]
+}

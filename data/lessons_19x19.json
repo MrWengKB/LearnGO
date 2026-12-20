@@ -1,0 +1,214 @@
+{
+  "id": "guided-19x19-core",
+  "title": "19×19 标准大盘四阶段引导",
+  "subtitle": "手把手带走标准 19 路棋盘的占角、守角、挂角定式与拆边连片",
+  "boardSize": 19,
+  "stages": [
+    { "id": 1, "name": "占角与守角", "desc": "在大盘上先占领金角并学会小飞守角" },
+    { "id": 2, "name": "挂角与定式", "desc": "通过正手/俗手/恶手对比理解经典定式" },
+    { "id": 3, "name": "拆边与大场连接", "desc": "把星罗棋布的角部连成整条边路阵势" },
+    { "id": 4, "name": "中盘过渡", "desc": "抢占中腹要点，平稳迈入中盘对弈" }
+  ],
+  "steps": [
+    {
+      "stage": 1,
+      "moveNumber": 1,
+      "player": "B",
+      "focusZone": "corners",
+      "prompt": "【阶段 1：占角】面对 19×19 的广阔棋盘不要慌！我们先屏蔽无关区域，点击右上角星位 Q16 迈出第一步。",
+      "recommended": [
+        { "coord": "Q16", "label": "最佳 · 右上星位", "reason": "礼仪与效率兼备的第一手：先占右上金角，兼顾实地与外势。" },
+        { "coord": "Q4", "label": "佳 · 右下星位", "reason": "占据右下角星位同样是非常标准的开局。" }
+      ],
+      "commonMistakes": [],
+      "aiReply": {
+        "coord": "D16",
+        "player": "W",
+        "reason": "白棋占据左上角星位 D16。"
+      }
+    },
+    {
+      "stage": 1,
+      "moveNumber": 3,
+      "player": "B",
+      "focusZone": "corners",
+      "prompt": "【阶段 1：再占一角】继续“金角”原则，占领右下角星位 Q4，和右上角 Q16 形成右边呼应！",
+      "recommended": [
+        { "coord": "Q4", "label": "最佳 · 右下星位", "reason": "黑棋占领右侧两个大角，为接下来经营右边做好铺垫。" }
+      ],
+      "commonMistakes": [],
+      "aiReply": {
+        "coord": "D4",
+        "player": "W",
+        "reason": "白棋占领最后一个空角 D4，四角分配完毕。"
+      }
+    },
+    {
+      "stage": 1,
+      "moveNumber": 5,
+      "player": "B",
+      "focusZone": "corners",
+      "prompt": "【阶段 1：小飞守角】单颗星位还比较空虚，试试用“小飞”守住右上角（点击 O17），体会什么叫把角地稳稳锁进保险箱！",
+      "recommended": [
+        { "coord": "O17", "label": "最佳 · 小飞守角", "reason": "O17（走“日”字形）是最经典的小飞守角，既稳固右上角地，又向上边伸展。" }
+      ],
+      "commonMistakes": [],
+      "aiReply": {
+        "coord": "F3",
+        "player": "W",
+        "reason": "白棋也用小飞守住左下角 F3，双方都非常扎实！"
+      }
+    },
+    {
+      "stage": 2,
+      "moveNumber": 7,
+      "player": "B",
+      "mode": "compare3",
+      "prompt": "【阶段 2：挂角定式对比】现在左上角白棋还是孤零零一颗星位（D16），轮到我们主动挂角！请点击 A、B、C 对比正手、俗手与恶手：",
+      "recommended": [
+        {
+          "coord": "C14",
+          "choiceLetter": "A",
+          "label": "A · 正手（小飞挂角）",
+          "reason": "C14 是最经典的小飞挂角，距离恰到好处，给白棋施加压力又留足退路！",
+          "variation": [
+            { "coord": "C14", "player": "B", "note": "黑棋标准小飞挂角" },
+            { "coord": "F17", "player": "W", "note": "白棋小飞应，守住左上角" },
+            { "coord": "C10", "player": "B", "note": "黑棋向左边拆边安定，经典定式完成！" }
+          ]
+        }
+      ],
+      "commonMistakes": [
+        {
+          "coord": "D15",
+          "choiceLetter": "B",
+          "quality": "vulgar",
+          "label": "B · 俗手（硬靠帮对手走厚）",
+          "reason": "D15 紧贴白棋，对手顺势扳出就能轻松加固左上角并抢占先手。",
+          "variationSummary": "看！黑棋靠得太急，白棋 C15 扳后把左上角围得铁桶一般。",
+          "variation": [
+            { "coord": "D15", "player": "B", "note": "黑棋盲目硬靠" },
+            { "coord": "C15", "player": "W", "note": "白棋顺势扳住" },
+            { "coord": "C14", "player": "B", "note": "黑棋被迫连扳/退" },
+            { "coord": "D14", "player": "W", "note": "白棋反打，黑棋局部受损！" }
+          ]
+        },
+        {
+          "coord": "A14",
+          "choiceLetter": "C",
+          "quality": "mistake",
+          "label": "C · 恶手（一路边缘无效手）",
+          "reason": "19 路大盘在开局下到一路线，相当于白白停了一手棋！",
+          "variationSummary": "看！白棋直接守角 F17 并反过来扩张左边，黑棋血亏。",
+          "variation": [
+            { "coord": "A14", "player": "B", "note": "黑棋误点一路线" },
+            { "coord": "F17", "player": "W", "note": "白棋轻松守角" },
+            { "coord": "C10", "player": "B", "note": "黑棋再补左边" },
+            { "coord": "C14", "player": "W", "note": "白棋直接封锁，A14 彻底成为废子！" }
+          ]
+        }
+      ],
+      "aiReply": {
+        "coord": "F17",
+        "player": "W",
+        "reason": "白棋以最稳健的小飞应（F17）守住左上角。"
+      }
+    },
+    {
+      "stage": 2,
+      "moveNumber": 9,
+      "player": "B",
+      "mode": "compare3",
+      "prompt": "【阶段 2：定式收尾】白棋守角后，C14 的黑子需要向左边找一个落脚点安家。请选出最舒展的拆边位置：",
+      "recommended": [
+        {
+          "coord": "C10",
+          "choiceLetter": "A",
+          "label": "A · 正手（左边大拆）",
+          "reason": "C10 既让 C14 有了稳固根基，又抢占了整条左边的咽喉要道，经典定式圆满收尾！",
+          "variation": [
+            { "coord": "C10", "player": "B", "note": "黑棋舒展拆边，左边站稳脚跟" },
+            { "coord": "R14", "player": "W", "note": "白棋转而挂右边" }
+          ]
+        }
+      ],
+      "commonMistakes": [
+        {
+          "coord": "C13",
+          "choiceLetter": "B",
+          "quality": "vulgar",
+          "label": "B · 俗手（步伐太小）",
+          "reason": "只走一格步子太碎了，白棋反手抢到 C10 就能从下方夹击黑棋。",
+          "variationSummary": "看！黑棋走得太慢，白棋抢先占领 C10 后，黑棋左边空间被锁死。",
+          "variation": [
+            { "coord": "C13", "player": "B", "note": "黑棋紧贴着缓爬" },
+            { "coord": "C10", "player": "W", "note": "白棋抢先占据左边要点！" },
+            { "coord": "D12", "player": "B", "note": "黑棋被迫向中腹逃跑" }
+          ]
+        },
+        {
+          "coord": "B14",
+          "choiceLetter": "C",
+          "quality": "mistake",
+          "label": "C · 恶手（缩回二线）",
+          "reason": "主动往二线角落里钻，不但没扩大地盘，还把整个左边拱手相让。",
+          "variationSummary": "看！白棋顺势封锁外围，黑棋在二线活得很委屈。",
+          "variation": [
+            { "coord": "B14", "player": "B", "note": "黑棋自己钻进二线" },
+            { "coord": "D13", "player": "W", "note": "白棋轻松外封" },
+            { "coord": "C12", "player": "B", "note": "黑棋贴边求活" },
+            { "coord": "D10", "player": "W", "note": "白棋顺势把左边连成一片！" }
+          ]
+        }
+      ],
+      "aiReply": {
+        "coord": "R14",
+        "player": "W",
+        "reason": "白棋也来挂我们的右边（R14），准备限制黑棋右边的发展。"
+      }
+    },
+    {
+      "stage": 3,
+      "moveNumber": 11,
+      "player": "B",
+      "autoInfluence": true,
+      "prompt": "【阶段 3：右边连成大片】我已为你打开“势力与连接辅助线”！点击右边星位 Q10，把右上角和右下角连成气势恢宏的右边阵线！",
+      "recommended": [
+        { "coord": "Q10", "label": "最佳 · 边路连片", "reason": "Q10 既夹击限制了白棋 R14，又把黑棋整条右边连成一片，真正体会“从几个子到一大片”！" }
+      ],
+      "commonMistakes": [],
+      "aiReply": {
+        "coord": "R11",
+        "player": "W",
+        "reason": "白棋在 R11 拆边安定，双方在右边和平落位。"
+      }
+    },
+    {
+      "stage": 3,
+      "moveNumber": 13,
+      "player": "B",
+      "autoInfluence": true,
+      "prompt": "【阶段 3：下边大场】看看棋盘下方：右下角 Q4 还可以向下边大大扩张！点击 M4 拆边，把下边阵地也铺开！",
+      "recommended": [
+        { "coord": "M4", "label": "最佳 · 下边拆边", "reason": "M4 既扩张了黑棋下边地盘，又遥遥限制了左下角白棋的势力范围。" }
+      ],
+      "commonMistakes": [],
+      "aiReply": {
+        "coord": "K3",
+        "player": "W",
+        "reason": "白棋在 K3 展开下边攻防，布局大场基本瓜分完毕。"
+      }
+    },
+    {
+      "stage": 4,
+      "moveNumber": 15,
+      "player": "B",
+      "prompt": "【阶段 4：中盘过渡】面对白棋 K3 的逼近，点击 M6 稳健跳起，一边守住下边阵地，一边向中腹迈出中盘第一步！",
+      "recommended": [
+        { "coord": "M6", "label": "最佳 · 跳向中腹", "reason": "恭喜！你已经完整走通了 19×19 的金角、定式、拆边与中盘过渡，可以点击下方按钮继续在「教练陪练」中自由对弈！" }
+      ],
+      "commonMistakes": [],
+      "aiReply": null
+    }
+  ]
+}
